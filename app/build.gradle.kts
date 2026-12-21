@@ -5,11 +5,7 @@ plugins {
 
 android {
     namespace = "com.eigenlux.roamer"
-    compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
-    }
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.eigenlux.roamer"
@@ -57,6 +53,10 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+    lint {
+        // ModSettingsActivity is created by the hook inside TikTok, not declared in this manifest.
+        disable += "Instantiatable"
     }
 }
 

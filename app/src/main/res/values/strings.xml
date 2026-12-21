@@ -1,192 +1,196 @@
 <resources>
-    <!-- Brand name: same across locales. -->
+    <!-- 品牌名:各语言一致。 -->
     <string name="app_name">Roamer</string>
-    <string name="xposed_description">Spoof SIM country ISO, carrier name, MCC/MNC, network info, and per-app locale for scoped apps via LSPosed.</string>
+    <string name="xposed_description">基于 libxposed API 102：SIM/地区/MCC-MNC/时区全量伪装 + 融合 TiktokPatchXposed 完整增强功能（全中文界面）。</string>
 
-    <!-- ===== Top bar / sections ===== -->
-    <string name="cd_refresh_all">Refresh all info</string>
-    <string name="cd_settings">Settings</string>
-    <string name="settings_title">Settings</string>
-    <string name="section_quick_switch">Quick switch</string>
-    <string name="section_sim_details">SIM details</string>
-    <string name="section_spoof_options">Spoofing options</string>
-    <string name="section_region_override">Region override</string>
-    <string name="section_appearance">Appearance</string>
-    <string name="section_log">Log</string>
-    <string name="section_override_to">Override to</string>
+    <!-- ===== 顶栏 / 分区 ===== -->
+    <string name="cd_refresh_all">刷新全部信息</string>
+    <string name="cd_settings">设置</string>
+    <string name="settings_title">设置</string>
+    <string name="section_quick_switch">快速切换</string>
+    <string name="section_tiktok_patch">TikTok 增强补丁</string>
+    <string name="tiktok_patch_open">打开 TikTok 增强设置</string>
+    <string name="tiktok_patch_hint">去广告、无水印下载、评论翻译、自动滚动、幽灵模式、直播录制与自定义主题（全中文界面）。</string>
+    <string name="tiktok_not_installed">未检测到已安装的 TikTok。</string>
+    <string name="section_sim_details">SIM 详情</string>
+    <string name="section_spoof_options">伪装选项</string>
+    <string name="section_region_override">区域覆写</string>
+    <string name="section_appearance">外观</string>
+    <string name="section_log">日志</string>
+    <string name="section_override_to">覆写为</string>
 
-    <!-- ===== Appearance / theme ===== -->
-    <string name="theme_system">System</string>
-    <string name="theme_light">Light</string>
-    <string name="theme_dark">Dark</string>
+    <!-- ===== 外观 / 主题 ===== -->
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">日间</string>
+    <string name="theme_dark">夜间</string>
 
-    <!-- ===== Action row ===== -->
-    <string name="restore_all">Restore all</string>
-    <string name="restore_all_count">Restore all (%1$d)</string>
-    <string name="action_force_clear">Force clear</string>
-    <string name="force_clear_hint">Clears all saved LSPosed spoofing rules across every SIM.</string>
+    <!-- ===== 操作行 ===== -->
+    <string name="restore_all">还原全部</string>
+    <string name="restore_all_count">还原全部(%1$d)</string>
+    <string name="action_force_clear">强制清除</string>
+    <string name="force_clear_hint">清除所有卡槽已保存的 LSPosed 伪装规则。</string>
 
-    <!-- ===== Empty / status messages ===== -->
-    <string name="log_ready">Ready.</string>
-    <string name="no_active_sim">No active SIM found (or not refreshed yet).</string>
-    <string name="nothing_to_restore">No overridden SIMs to restore.</string>
-    <string name="no_sim_to_mask">No active SIM found; nothing to override.</string>
-    <string name="already_masked">Every SIM\'s region is already %1$s; nothing to override.</string>
+    <!-- ===== 空态 / 状态消息 ===== -->
+    <string name="log_ready">就绪。</string>
+    <string name="no_active_sim">未发现活跃 SIM(或未刷新)。</string>
+    <string name="nothing_to_restore">没有已覆写的卡,无需还原。</string>
+    <string name="no_sim_to_mask">未发现活跃 SIM,无法覆写。</string>
+    <string name="already_masked">所有卡的归属地已是 %1$s,无需覆写。</string>
 
-    <!-- ===== LSPosed status banner ===== -->
-    <string name="lsposed_active">LSPosed module active</string>
-    <string name="lsposed_active_with_info">Module active · %1$s</string>
-    <string name="lsposed_inactive">LSPosed module inactive. Enable Roamer in LSPosed (API 101/102) and select target apps.</string>
+    <!-- ===== LSPosed 状态横幅 ===== -->
+    <string name="lsposed_active">LSPosed 模块已激活</string>
+    <string name="lsposed_active_with_info">模块已激活 · %1$s</string>
+    <string name="lsposed_inactive">LSPosed 模块未激活,请在支持 API 101/102 的 LSPosed 中启用 Roamer 并勾选目标应用</string>
 
-    <!-- ===== Spoofing options ===== -->
-    <string name="spoof_mcc_mnc">Spoof MCC / MNC</string>
-    <string name="spoof_mcc_mnc_hint">Override getSimOperator, SubscriptionInfo, and Resources Configuration MCC/MNC.</string>
-    <string name="spoof_network">Spoof network info</string>
-    <string name="spoof_network_hint">Also override getNetworkCountryIso, getNetworkOperator, getNetworkOperatorName, and roaming status.</string>
-    <string name="spoof_timezone">Sync time zone</string>
-    <string name="spoof_timezone_hint">Set TimeZone.getDefault() in scoped apps to the primary time zone of the spoofed country.</string>
-    <string name="spoof_hide_cell_info">Hide cell tower info</string>
-    <string name="spoof_hide_cell_info_hint">Return an empty list for getAllCellInfo() to prevent leaking real MCC/MNC from nearby towers.</string>
-    <string name="spoof_verbose_log">Verbose hook logging</string>
-    <string name="spoof_verbose_log_hint">Write intercepted telephony and region calls to the LSPosed log for troubleshooting.</string>
-    <string name="spoof_scope_hint">Changes sync in real time via libxposed RemotePreferences to apps in LSPosed scope. Restart target apps if cached values persist.</string>
+    <!-- ===== 伪装选项 ===== -->
+    <string name="spoof_mcc_mnc">伪装 MCC / MNC</string>
+    <string name="spoof_mcc_mnc_hint">覆写 getSimOperator、SubscriptionInfo 与 Resources Configuration 中的 MCC/MNC。</string>
+    <string name="spoof_network">伪装在网信息</string>
+    <string name="spoof_network_hint">同时覆写 getNetworkCountryIso、getNetworkOperator、getNetworkOperatorName 及漫游状态。</string>
+    <string name="spoof_timezone">同步时区</string>
+    <string name="spoof_timezone_hint">将作用域内应用的 TimeZone.getDefault() 同步为伪装国家的主时区。</string>
+    <string name="spoof_hide_cell_info">隐藏基站信息</string>
+    <string name="spoof_hide_cell_info_hint">拦截 getAllCellInfo() 返回空列表,防止通过基站反查真实 MCC/MNC。</string>
+    <string name="spoof_verbose_log">详细 Hook 日志</string>
+    <string name="spoof_verbose_log_hint">将命中的伪装调用输出到 LSPosed 日志,便于排查问题。</string>
+    <string name="spoof_scope_hint">配置通过 libxposed RemotePreferences 实时同步至作用域内应用,若目标应用已缓存旧值请重启它。</string>
 
-    <!-- ===== SIM card ===== -->
-    <string name="slot_label">Slot %1$d</string>
-    <string name="value_original">Original</string>
-    <string name="value_current">Current</string>
-    <string name="field_country">Country/Region</string>
-    <string name="field_carrier">Carrier name</string>
+    <!-- ===== SIM 卡片 ===== -->
+    <string name="slot_label">卡槽 %1$d</string>
+    <string name="value_original">原始值</string>
+    <string name="value_current">当前值</string>
+    <string name="field_country">国家/地区</string>
+    <string name="field_carrier">运营商名</string>
     <string name="field_mcc_mnc">MCC / MNC</string>
-    <string name="field_select">Select</string>
-    <string name="badge_overridden">Overridden</string>
-    <string name="cd_overridden">Overridden</string>
-    <string name="badge_default_sub">Primary</string>
-    <string name="badge_virtual_sim">Virtual</string>
-    <string name="action_restore">Restore</string>
-    <string name="action_override">Override</string>
-    <string name="action_override_to">Override → %1$s</string>
+    <string name="field_select">选择</string>
+    <string name="badge_overridden">已覆写</string>
+    <string name="cd_overridden">已覆写</string>
+    <string name="badge_default_sub">主卡槽</string>
+    <string name="badge_virtual_sim">虚拟卡</string>
+    <string name="action_restore">还原</string>
+    <string name="action_override">覆写</string>
+    <string name="action_override_to">覆写→%1$s</string>
 
-    <!-- ===== Log chip level labels ===== -->
-    <string name="log_level_success">Success</string>
-    <string name="log_level_error">Failed</string>
-    <string name="log_level_partial">Partial success</string>
-    <string name="log_level_info">Info</string>
-    <string name="action_copy">Copy</string>
-    <string name="action_copied">Copied</string>
+    <!-- ===== 日志徽标级别 ===== -->
+    <string name="log_level_success">成功</string>
+    <string name="log_level_error">失败</string>
+    <string name="log_level_partial">部分成功</string>
+    <string name="log_level_info">提示</string>
+    <string name="action_copy">复制</string>
+    <string name="action_copied">已复制</string>
 
-    <!-- ===== Controller result messages ===== -->
-    <string name="err_no_target_sim">No target slot</string>
-    <!-- Operation nouns, substituted as %1$s into the result templates below. -->
-    <string name="op_override">Override</string>
-    <string name="op_restore">Restore</string>
-    <string name="op_clear">Force clear</string>
-    <string name="result_single_success">%1$s succeeded (%2$s)</string>
-    <string name="result_single_timeout">%1$s did not take effect within %2$dms (%3$s; see logcat RoamerPriv)</string>
-    <string name="result_all_success">%1$s succeeded for all %2$d SIMs (%3$s)</string>
-    <string name="result_all_fail">%1$s failed: 0/%2$d took effect (%3$s; see logcat RoamerPriv)</string>
-    <string name="result_partial">%1$s partially succeeded: %2$d/%3$d took effect; subId=%4$s did not (see logcat RoamerPriv)</string>
-    <string name="result_fail">%1$s failed: %2$s</string>
-    <string name="detail_iso_restored">ISO restored to the real value</string>
-    <string name="detail_layer_cleared">override layer cleared</string>
+    <!-- ===== Controller 结果消息 ===== -->
+    <string name="err_no_target_sim">无目标卡槽</string>
+    <!-- 操作动词,作为 %1$s 代入下方结果模板。 -->
+    <string name="op_override">覆写</string>
+    <string name="op_restore">还原</string>
+    <string name="op_clear">强制清除</string>
+    <string name="result_single_success">%1$s 成功(%2$s)</string>
+    <string name="result_single_timeout">%1$s 未在 %2$dms 内生效(%3$s;看 logcat RoamerPriv)</string>
+    <string name="result_all_success">%1$s %2$d 卡全部成功(%3$s)</string>
+    <string name="result_all_fail">%1$s 失败:0/%2$d 生效(%3$s;看 logcat RoamerPriv)</string>
+    <string name="result_partial">%1$s 部分成功:%2$d/%3$d 生效,未生效 subId=%4$s(看 logcat RoamerPriv)</string>
+    <string name="result_fail">%1$s 失败: %2$s</string>
+    <string name="detail_iso_restored">iso 已回真值</string>
+    <string name="detail_layer_cleared">覆写层已清除</string>
 
-    <!-- ===== Country names ===== -->
-    <!-- Common debug regions -->
-    <string name="country_us">United States</string>
-    <string name="country_jp">Japan</string>
-    <string name="country_kr">South Korea</string>
-    <string name="country_hk">Hong Kong, China</string>
-    <string name="country_tw">Taiwan, China</string>
-    <!-- The rest -->
-    <string name="country_cn">Chinese Mainland</string>
-    <string name="country_mo">Macao, China</string>
-    <string name="country_sg">Singapore</string>
-    <string name="country_my">Malaysia</string>
-    <string name="country_th">Thailand</string>
-    <string name="country_vn">Vietnam</string>
-    <string name="country_id">Indonesia</string>
-    <string name="country_ph">Philippines</string>
-    <string name="country_in">India</string>
-    <string name="country_ca">Canada</string>
-    <string name="country_br">Brazil</string>
-    <string name="country_gb">United Kingdom</string>
-    <string name="country_de">Germany</string>
-    <string name="country_fr">France</string>
-    <string name="country_it">Italy</string>
-    <string name="country_es">Spain</string>
-    <string name="country_nl">Netherlands</string>
-    <string name="country_ch">Switzerland</string>
-    <string name="country_ru">Russia</string>
-    <string name="country_ae">United Arab Emirates</string>
-    <string name="country_au">Australia</string>
-    <string name="country_nz">New Zealand</string>
+    <!-- ===== 国家名 ===== -->
+    <!-- 常用调试地区 -->
+    <string name="country_us">美国</string>
+    <string name="country_jp">日本</string>
+    <string name="country_kr">韩国</string>
+    <string name="country_hk">中国香港</string>
+    <string name="country_tw">中国台湾</string>
+    <!-- 其余 -->
+    <string name="country_cn">中国大陆</string>
+    <string name="country_mo">中国澳门</string>
+    <string name="country_sg">新加坡</string>
+    <string name="country_my">马来西亚</string>
+    <string name="country_th">泰国</string>
+    <string name="country_vn">越南</string>
+    <string name="country_id">印度尼西亚</string>
+    <string name="country_ph">菲律宾</string>
+    <string name="country_in">印度</string>
+    <string name="country_ca">加拿大</string>
+    <string name="country_br">巴西</string>
+    <string name="country_gb">英国</string>
+    <string name="country_de">德国</string>
+    <string name="country_fr">法国</string>
+    <string name="country_it">意大利</string>
+    <string name="country_es">西班牙</string>
+    <string name="country_nl">荷兰</string>
+    <string name="country_ch">瑞士</string>
+    <string name="country_ru">俄罗斯</string>
+    <string name="country_ae">阿联酋</string>
+    <string name="country_au">澳大利亚</string>
+    <string name="country_nz">新西兰</string>
 
-    <!-- ===== Region override (phase-2) ===== -->
-    <string name="region_follow_primary">Make app region follow the primary slot</string>
-    <string name="region_follow_hint">Applied by the LSPosed hook when selected apps launch. Make sure those apps are also checked in LSPosed scope.</string>
-    <string name="region_selected_apps">Selected apps</string>
-    <string name="region_selected_count">%1$d selected</string>
-    <string name="region_honesty">Many apps determine region from IP, GPS, or account rather than locale, so whether this takes effect depends on which source the app reads.</string>
-    <!-- App picker subpage -->
-    <string name="app_picker_title">Select apps</string>
-    <string name="app_picker_search">Search apps</string>
-    <string name="app_picker_show_system">System apps</string>
-    <string name="app_picker_loading">Loading apps…</string>
-    <string name="app_picker_empty">No matching apps</string>
-    <string name="cd_back">Back</string>
+    <!-- ===== 区域覆写(二期)===== -->
+    <string name="region_follow_primary">跟随主卡槽覆写应用区域</string>
+    <string name="region_follow_hint">在选中应用启动时由 LSPosed Hook 自动应用,请确保该应用也在 LSPosed 作用域内。</string>
+    <string name="region_selected_apps">生效应用</string>
+    <string name="region_selected_count">已选 %1$d 个</string>
+    <string name="region_honesty">很多应用的地区来自 IP / GPS / 账号而非 locale——是否生效取决于该应用读哪个源。</string>
+    <!-- 应用选择器子页 -->
+    <string name="app_picker_title">选择应用</string>
+    <string name="app_picker_search">搜索应用</string>
+    <string name="app_picker_show_system">系统应用</string>
+    <string name="app_picker_loading">正在加载应用…</string>
+    <string name="app_picker_empty">无匹配应用</string>
+    <string name="cd_back">返回</string>
 
-    <!-- ===== Settings ===== -->
-    <string name="settings_regions">Countries/Regions</string>
-    <string name="settings_quick_switch">Quick switch</string>
-    <string name="action_edit">Edit</string>
-    <string name="action_done">Done</string>
-    <string name="action_revert">Revert</string>
-    <string name="action_save">Save</string>
-    <string name="action_add">Add</string>
-    <string name="cd_delete">Delete</string>
-    <string name="cd_reorder">Drag to reorder</string>
-    <string name="regions_add">Add country/region</string>
-    <string name="regions_footer">The order here is the order of the Country/Region menu on the main screen. Tap an entry to configure its carriers.</string>
-    <string name="regions_edit_hint">Drag the handle to reorder, and tap the minus to take an entry out of the list. Changes take effect once saved.</string>
-    <string name="regions_empty">The list is empty. Tap Edit to add a country or region.</string>
-    <string name="add_region_search">Search countries/regions</string>
-    <string name="add_region_empty">No results</string>
-    <string name="regions_add_custom">Add custom country/region</string>
-    <string name="regions_built_in">Built-in countries/regions</string>
-    <string name="region_added">Added</string>
-    <string name="custom_region_title">Custom country/region</string>
-    <string name="custom_code">Code</string>
-    <string name="custom_code_hint">Two letters</string>
-    <string name="custom_name">Name</string>
-    <string name="custom_footer">The code is written to the SIM as its region. It is normally a two-letter ISO 3166-1 code.</string>
-    <string name="custom_code_taken">This code already exists.</string>
-    <string name="region_carriers">Carriers</string>
-    <string name="region_carriers_footer">Preset carriers can only be turned on or off; carriers you add can be removed. The first enabled carrier is used by default when this country/region is selected on the main screen.</string>
-    <string name="region_carriers_empty">No carrier is enabled. An override will change the region only.</string>
-    <string name="carrier_off">Off</string>
-    <string name="tag_custom">Custom</string>
-    <string name="field_not_set">Not set</string>
-    <string name="quick_shown">Shown on the main screen</string>
-    <string name="quick_available">Available</string>
-    <string name="quick_footer">Up to %1$d are shown, in the order of the buttons on the main screen.</string>
-    <string name="quick_empty">Nothing selected; the main screen hides Quick switch.</string>
-    <string name="quick_full">The limit is reached. Remove one before adding another.</string>
-    <string name="config_export">Export configuration</string>
-    <string name="config_import">Import configuration</string>
-    <string name="config_reset">Reset to defaults</string>
-    <string name="config_footer">The configuration covers the country/region list, carriers, custom countries/regions, and Quick switch. It does not cover appearance or selected apps. Importing replaces the current configuration.</string>
-    <string name="config_reset_title">Reset to defaults?</string>
-    <string name="config_reset_message">The country/region list, carriers, custom countries/regions, and Quick switch all return to their defaults. This cannot be undone.</string>
-    <string name="action_cancel">Cancel</string>
-    <string name="action_reset">Reset</string>
-    <string name="config_exported">Configuration exported.</string>
-    <string name="config_export_failed">Export failed.</string>
-    <string name="config_imported">Configuration imported.</string>
-    <string name="config_import_failed">Import failed: the file is not a valid Roamer configuration.</string>
-    <string name="config_reset_done">Defaults restored.</string>
-    <string name="settings_about">About</string>
-    <string name="about_version">Version %1$s (%2$d)</string>
-    <string name="about_source">Source code</string>
-    <string name="about_footer">Roamer is open source, released under the %1$s license.</string>
-    <string name="about_licenses">Open-source licenses</string>
+    <!-- ===== 设置 ===== -->
+    <string name="settings_regions">国家/地区</string>
+    <string name="settings_quick_switch">快速切换</string>
+    <string name="action_edit">编辑</string>
+    <string name="action_done">完成</string>
+    <string name="action_revert">还原</string>
+    <string name="action_save">保存</string>
+    <string name="action_add">添加</string>
+    <string name="cd_delete">删除</string>
+    <string name="cd_reorder">拖动排序</string>
+    <string name="regions_add">添加国家/地区</string>
+    <string name="regions_footer">这里的顺序就是首页“国家/地区”菜单的顺序。点击某一项可以配置它的运营商。</string>
+    <string name="regions_edit_hint">拖动右侧的手柄调整顺序,点击减号移出列表。保存后才会生效。</string>
+    <string name="regions_empty">列表为空。点击“编辑”添加国家/地区。</string>
+    <string name="add_region_search">搜索国家/地区</string>
+    <string name="add_region_empty">无匹配结果</string>
+    <string name="regions_add_custom">添加自定义国家/地区</string>
+    <string name="regions_built_in">内置国家/地区</string>
+    <string name="region_added">已添加</string>
+    <string name="custom_region_title">自定义国家/地区</string>
+    <string name="custom_code">代码</string>
+    <string name="custom_code_hint">两位字母</string>
+    <string name="custom_name">名称</string>
+    <string name="custom_footer">代码会作为归属地写入 SIM,通常是 ISO 3166-1 的两位字母代码。</string>
+    <string name="custom_code_taken">这个代码已经存在。</string>
+    <string name="region_carriers">运营商</string>
+    <string name="region_carriers_footer">预置运营商只能启用或停用,自己添加的可以删除。在首页选择该国家/地区时,默认使用第一个已启用的运营商。</string>
+    <string name="region_carriers_empty">没有已启用的运营商。覆写时将只修改归属地。</string>
+    <string name="carrier_off">未启用</string>
+    <string name="tag_custom">自定义</string>
+    <string name="field_not_set">未配置</string>
+    <string name="quick_shown">显示在首页</string>
+    <string name="quick_available">可添加</string>
+    <string name="quick_footer">最多显示 %1$d 个,顺序即首页按钮的顺序。</string>
+    <string name="quick_empty">未选择任何地区,首页将隐藏快速切换。</string>
+    <string name="quick_full">已达上限。先移除一个才能再添加。</string>
+    <string name="config_export">导出配置</string>
+    <string name="config_import">导入配置</string>
+    <string name="config_reset">还原默认配置</string>
+    <string name="config_footer">配置包含国家/地区列表、运营商、自定义国家/地区和快速切换,不包含外观和生效应用。导入会替换当前配置。</string>
+    <string name="config_reset_title">还原默认配置?</string>
+    <string name="config_reset_message">国家/地区列表、运营商、自定义国家/地区和快速切换都会恢复为默认值。此操作无法撤销。</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_reset">还原</string>
+    <string name="config_exported">配置已导出。</string>
+    <string name="config_export_failed">导出失败。</string>
+    <string name="config_imported">配置已导入。</string>
+    <string name="config_import_failed">导入失败:文件不是有效的 Roamer 配置。</string>
+    <string name="config_reset_done">已还原默认配置。</string>
+    <string name="settings_about">关于</string>
+    <string name="about_version">版本 %1$s (%2$d)</string>
+    <string name="about_source">源代码</string>
+    <string name="about_footer">Roamer 是开源软件,以 %1$s 许可发布。</string>
+    <string name="about_licenses">开源许可</string>
 </resources>

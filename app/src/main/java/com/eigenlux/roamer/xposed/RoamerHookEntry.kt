@@ -16,8 +16,10 @@ import com.eigenlux.roamer.data.SimSpoofEntry
 import com.eigenlux.roamer.data.SpoofConfigStore
 import com.eigenlux.roamer.data.SpoofState
 import com.eigenlux.roamer.data.SpoofStateCodec
+import com.golda.patchertiktok.TiktokPatchBridge
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
+import io.github.libxposed.api.XposedModuleInterface.ModuleLoadedParam
 import io.github.libxposed.api.XposedModuleInterface.PackageReadyParam
 import java.lang.reflect.Field
 import java.lang.reflect.Modifier
@@ -38,6 +40,9 @@ class RoamerHookEntry : XposedModule() {
     }
 
     @Volatile
+    private var processName: String = ""
+
+    @Volatile
     private var cachedState: SpoofState = SpoofState()
 
     private var remotePrefs: SharedPreferences? = null
@@ -52,6 +57,10 @@ class RoamerHookEntry : XposedModule() {
         runCatching {
             TelephonyManager::class.java.getDeclaredField("mSubId").apply { isAccessible = true }
         }.getOrNull()
+    }
+
+    override fun onModuleLoaded(param: ModuleLoadedParam) {
+        processName = param.processName
     }
 
     override fun onPackageReady(param: PackageReadyParam) {
@@ -72,6 +81,14 @@ class RoamerHookEntry : XposedModule() {
         hookSystemProperties(cl, param.packageName)
         hookConfigurationAndLocale(param.packageName)
         hookTimeZone(param.packageName)
+
+        if (param.isFirstPackage && TiktokPatchBridge.isTikTok(param.packageName)) {
+            runCatching {
+                TiktokPatchBridge.load(this, param.packageName, processName, cl)
+            }.onFailure {
+                runCatching { log(Log.ERROR, TAG, "TiktokPatchBridge load failed: $it") }
+            }
+        }
     }
 
     private fun currentState(): SpoofState = cachedState

@@ -1,13 +1,17 @@
 <resources>
     <!-- 品牌名:各语言一致。 -->
     <string name="app_name">Roamer</string>
-    <string name="xposed_description">通过 LSPosed 为作用域内的应用伪装 SIM 国家 ISO、运营商名、MCC/MNC、在网信息及应用区域。</string>
+    <string name="xposed_description">基于 libxposed API 102：SIM/地区/MCC-MNC/时区全量伪装 + 融合 TiktokPatchXposed 完整增强功能（全中文界面）。</string>
 
     <!-- ===== 顶栏 / 分区 ===== -->
     <string name="cd_refresh_all">刷新全部信息</string>
     <string name="cd_settings">设置</string>
     <string name="settings_title">设置</string>
     <string name="section_quick_switch">快速切换</string>
+    <string name="section_tiktok_patch">TikTok 增强补丁</string>
+    <string name="tiktok_patch_open">打开 TikTok 增强设置</string>
+    <string name="tiktok_patch_hint">去广告、无水印下载、评论翻译、自动滚动、幽灵模式、直播录制与自定义主题（全中文界面）。</string>
+    <string name="tiktok_not_installed">未检测到已安装的 TikTok。</string>
     <string name="section_sim_details">SIM 详情</string>
     <string name="section_spoof_options">伪装选项</string>
     <string name="section_region_override">区域覆写</string>

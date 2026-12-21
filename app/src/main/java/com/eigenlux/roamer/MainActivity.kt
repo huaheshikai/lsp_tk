@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -128,6 +129,7 @@ import com.eigenlux.roamer.core.RegionLogic
 import com.eigenlux.roamer.core.SimInfo
 import com.eigenlux.roamer.data.AppLocaleStore
 import com.eigenlux.roamer.data.RegionConfig
+import com.golda.patchertiktok.TiktokPatchBridge
 import com.eigenlux.roamer.ui.MenuItemRow
 import com.eigenlux.roamer.ui.PlainButton
 import com.eigenlux.roamer.ui.PrimaryButton
@@ -313,6 +315,40 @@ private fun MainScreen(
                     frameworkInfo = vm.frameworkInfo,
                     sims = sims,
                 )
+
+                Section(stringResource(R.string.section_tiktok_patch)) {
+                    GroupCard {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(role = Role.Button) {
+                                    if (!TiktokPatchBridge.openSettings(ctx)) {
+                                        Toast.makeText(ctx, R.string.tiktok_not_installed, Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                                .padding(horizontal = Spacing.lg, vertical = Spacing.md),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    stringResource(R.string.tiktok_patch_open),
+                                    style = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Heading),
+                                )
+                                Footnote(stringResource(R.string.tiktok_patch_hint))
+                            }
+                            Icon(
+                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+                }
 
                 if (vm.quickSwitch.isNotEmpty()) {
                     Section(stringResource(R.string.section_quick_switch)) {
