@@ -15,9 +15,9 @@ android {
         applicationId = "com.eigenlux.roamer"
         minSdk = 31
         targetSdk = 36
-        // CI (release workflow) derives these from the git tag; local builds fall back to 1 / "1.0.0".
-        versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
-        versionName = System.getenv("VERSION_NAME") ?: "1.0.0"
+        // CI (release workflow) derives these from the git tag; local builds fall back to 2 / "1.0.1".
+        versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 2
+        versionName = System.getenv("VERSION_NAME") ?: "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
