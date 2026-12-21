@@ -401,35 +401,35 @@ private fun MainScreen(
                             title = stringResource(R.string.spoof_mcc_mnc),
                             hint = stringResource(R.string.spoof_mcc_mnc_hint),
                             checked = vm.spoofMccMnc,
-                            onCheckedChange = { vm.setSpoofMccMnc(it) },
+                            onCheckedChange = { vm.updateSpoofMccMnc(it) },
                         )
                         RowDivider()
                         SpoofToggleRow(
                             title = stringResource(R.string.spoof_network),
                             hint = stringResource(R.string.spoof_network_hint),
                             checked = vm.spoofNetwork,
-                            onCheckedChange = { vm.setSpoofNetwork(it) },
+                            onCheckedChange = { vm.updateSpoofNetwork(it) },
                         )
                         RowDivider()
                         SpoofToggleRow(
                             title = stringResource(R.string.spoof_timezone),
                             hint = stringResource(R.string.spoof_timezone_hint),
                             checked = vm.spoofTimeZone,
-                            onCheckedChange = { vm.setSpoofTimeZone(it) },
+                            onCheckedChange = { vm.updateSpoofTimeZone(it) },
                         )
                         RowDivider()
                         SpoofToggleRow(
                             title = stringResource(R.string.spoof_hide_cell_info),
                             hint = stringResource(R.string.spoof_hide_cell_info_hint),
                             checked = vm.hideCellInfo,
-                            onCheckedChange = { vm.setHideCellInfo(it) },
+                            onCheckedChange = { vm.updateHideCellInfo(it) },
                         )
                         RowDivider()
                         SpoofToggleRow(
                             title = stringResource(R.string.spoof_verbose_log),
                             hint = stringResource(R.string.spoof_verbose_log_hint),
                             checked = vm.verboseLog,
-                            onCheckedChange = { vm.setVerboseLog(it) },
+                            onCheckedChange = { vm.updateVerboseLog(it) },
                         )
                     }
                     Footnote(

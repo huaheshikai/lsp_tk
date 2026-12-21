@@ -155,7 +155,7 @@ internal class MainViewModel(app: Application) : AndroidViewModel(app) {
         reloadSims()
     }
 
-    fun setSpoofMccMnc(on: Boolean) {
+    fun updateSpoofMccMnc(on: Boolean) {
         spoofMccMnc = on
         viewModelScope.launch(Dispatchers.IO) {
             SpoofConfigStore.update(ctx) { it.copy(spoofMccMnc = on) }
@@ -163,28 +163,28 @@ internal class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun setSpoofNetwork(on: Boolean) {
+    fun updateSpoofNetwork(on: Boolean) {
         spoofNetwork = on
         viewModelScope.launch(Dispatchers.IO) {
             SpoofConfigStore.update(ctx) { it.copy(spoofNetwork = on) }
         }
     }
 
-    fun setSpoofTimeZone(on: Boolean) {
+    fun updateSpoofTimeZone(on: Boolean) {
         spoofTimeZone = on
         viewModelScope.launch(Dispatchers.IO) {
             SpoofConfigStore.update(ctx) { it.copy(spoofTimeZone = on) }
         }
     }
 
-    fun setHideCellInfo(on: Boolean) {
+    fun updateHideCellInfo(on: Boolean) {
         hideCellInfo = on
         viewModelScope.launch(Dispatchers.IO) {
             SpoofConfigStore.update(ctx) { it.copy(hideCellInfo = on) }
         }
     }
 
-    fun setVerboseLog(on: Boolean) {
+    fun updateVerboseLog(on: Boolean) {
         verboseLog = on
         viewModelScope.launch(Dispatchers.IO) {
             SpoofConfigStore.update(ctx) { it.copy(verboseLog = on) }
