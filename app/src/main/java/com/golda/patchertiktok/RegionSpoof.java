@@ -1,5 +1,7 @@
 package com.golda.patchertiktok;
 
+import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.telephony.TelephonyManager;
 
 import java.lang.reflect.Method;
@@ -41,6 +43,7 @@ final class RegionSpoof {
         hookTelephony(selected);
         hookSubscriptionInfo(selected);
         hookSystemProperties(selected);
+        hookConfiguration(selected);
         hookRequestParams(loader, selected, feed);
         String zone = hookTimeZone(feed);
         int offsets = zone == null ? 0 : hookOffsetParam(loader, zone);
@@ -92,6 +95,7 @@ final class RegionSpoof {
         values.put("getSimOperator", selected.operator);
         values.put("getNetworkOperator", selected.operator);
         values.put("getSimOperatorName", selected.carrier);
+        values.put("getSimCarrierIdName", selected.carrier);
         values.put("getNetworkOperatorName", selected.carrier);
         // A present, ready GSM SIM on LTE; otherwise TikTok may ignore the SIM country.
         values.put("getSimState", TelephonyManager.SIM_STATE_READY);
@@ -105,6 +109,28 @@ final class RegionSpoof {
             if (value == null || !compatible(method.getReturnType(), value)) continue;
             Hooks.hook(method, constant(value));
         }
+    }
+
+    private static void hookConfiguration(Regions.Region selected) {
+        int mcc;
+        int mnc;
+        try {
+            mcc = Integer.parseInt(selected.mcc());
+            mnc = Integer.parseInt(selected.mnc());
+        } catch (NumberFormatException ignored) {
+            return;
+        }
+        int configMnc = mnc == 0 ? Configuration.MNC_ZERO : mnc;
+        Hooks.hookAll(Resources.class, "getConfiguration", new Hooks.Hook() {
+            @Override protected void after(Hooks.Call param) {
+                Object result = param.getResult();
+                if (result instanceof Configuration) {
+                    Configuration cfg = (Configuration) result;
+                    if (mcc > 0) cfg.mcc = mcc;
+                    cfg.mnc = configMnc;
+                }
+            }
+        });
     }
 
     private static void hookSubscriptionInfo(Regions.Region selected) {

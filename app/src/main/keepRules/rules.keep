@@ -1,6 +1,10 @@
-# Keep libxposed API 102 module entry points and metadata intact if R8 minification is enabled.
+# Keep libxposed API 102 module entry points and metadata intact under R8 minification.
 -dontwarn io.github.libxposed.annotation.**
+-dontwarn io.github.libxposed.api.**
 -adaptresourcefilecontents META-INF/xposed/java_init.list
 -keep,allowoptimization,allowobfuscation public class * extends io.github.libxposed.api.XposedModule {
+    public <init>();
+}
+-keep public class com.eigenlux.roamer.OpenInTikTok {
     public <init>();
 }

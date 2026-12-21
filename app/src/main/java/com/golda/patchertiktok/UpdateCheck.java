@@ -22,13 +22,13 @@ import org.json.JSONObject;
  * when the user enables it (off by default), or on demand from Settings -> More.
  */
 final class UpdateCheck {
-    static final String API_URL = "https://api.github.com/repos/hik0w/TiktokPatchXposed/releases/latest";
-    static final String RELEASES_URL = "https://github.com/hik0w/TiktokPatchXposed/releases/latest";
+    static final String API_URL = "https://api.github.com/repos/huaheshikai/lsp_tk/releases/latest";
+    static final String RELEASES_URL = "https://github.com/huaheshikai/lsp_tk/releases/latest";
     private static final long CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000;
     private static final int TIMEOUT_MS = 8_000;
     private static final int MAX_BYTES = 256 * 1024;
     private static final Checks CHECKS = new Checks();
-    private static final String TAG_URL = "https://github.com/hik0w/TiktokPatchXposed/releases/tag/";
+    private static final String TAG_URL = "https://github.com/huaheshikai/lsp_tk/releases/tag/";
     private static final Pattern TAG = Pattern.compile("(?:(\\d+)-)?[vV]?(\\d+(?:\\.\\d+){1,3})");
     private static final Pattern VERSION = Pattern.compile("[vV]?(\\d+(?:\\.\\d+){0,3})"
             + "(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+[0-9A-Za-z.-]+)?");
@@ -184,7 +184,7 @@ final class UpdateCheck {
             conn.setReadTimeout(TIMEOUT_MS);
             conn.setInstanceFollowRedirects(true);
             conn.setRequestProperty("Accept", "application/vnd.github+json");
-            conn.setRequestProperty("User-Agent", "TiktokPatchXposed/" + BuildConfig.VERSION_NAME);
+            conn.setRequestProperty("User-Agent", "RoamerTikTok/" + BuildConfig.VERSION_NAME);
             if (conn.getResponseCode() != 200) return null;
             try (InputStream in = conn.getInputStream()) {
                 ByteArrayOutputStream out = new ByteArrayOutputStream();

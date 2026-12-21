@@ -35,13 +35,20 @@ android {
             applicationIdSuffix = ".debug"
         }
         release {
-            optimization {
-                enable = false
-            }
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "src/main/keepRules/rules.keep",
+            )
             if (System.getenv("KEYSTORE_FILE") != null) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
+    }
+    packaging {
+        // Keep META-INF/xposed/* module descriptor while stripping unused metadata.
+        resources.excludes += listOf("META-INF/*", "META-INF/androidx/**", "META-INF/com/**", "kotlin/**", "**.properties")
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

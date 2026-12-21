@@ -4,6 +4,7 @@ import android.content.pm.PackageManager;
 import android.location.LocationManager;
 import android.net.NetworkCapabilities;
 import android.provider.Settings;
+import android.telephony.TelephonyManager;
 
 import java.net.NetworkInterface;
 import java.util.ArrayList;
@@ -74,6 +75,11 @@ final class Privacy {
         }
         hooks += Hooks.hookAll(LocationManager.class, "isLocationEnabled", off);
         hooks += Hooks.hookAll(LocationManager.class, "isProviderEnabled", off);
+        hooks += Hooks.hookAll(TelephonyManager.class, "getAllCellInfo", new Hooks.Hook() {
+            @Override protected void before(Hooks.Call param) {
+                if (Prefs.on(Prefs.BLOCK_LOCATION)) param.setResult(Collections.emptyList());
+            }
+        });
         return hooks;
     }
 
