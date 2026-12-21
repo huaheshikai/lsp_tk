@@ -14,13 +14,12 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true">
 
-        <!-- No desktop launcher icon; LSPosed's module settings button opens settings inside TikTok. -->
+        <!-- No desktop launcher icon; opened exclusively via LSPosed Manager's module settings button. -->
         <activity
-            android:name=".OpenInTikTok"
+            android:name=".ModuleSettingsActivity"
             android:exported="true"
-            android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:theme="@android:style/Theme.NoDisplay">
+            android:label="@string/app_name"
+            android:theme="@android:style/Theme.DeviceDefault.DayNight.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="de.robv.android.xposed.category.MODULE_SETTINGS" />

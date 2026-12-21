@@ -5,6 +5,6 @@
 -keep,allowoptimization,allowobfuscation public class * extends io.github.libxposed.api.XposedModule {
     public <init>();
 }
--keep public class com.eigenlux.roamer.OpenInTikTok {
+-keep public class com.eigenlux.roamer.ModuleSettingsActivity {
     public <init>();
 }
