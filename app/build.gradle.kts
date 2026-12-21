@@ -56,6 +56,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -72,11 +73,8 @@ dependencies {
     // Provides the current androidx.lifecycle.compose.LocalLifecycleOwner (the compose-ui one is deprecated)
     implementation(libs.androidx.lifecycle.runtime.compose)
 
-    // Shizuku: borrow shell privileges to call hidden telephony APIs
-    implementation(libs.shizuku.api)
-    implementation(libs.shizuku.provider)
-    // Bypass hidden-API reflection restrictions
-    implementation(libs.hiddenapibypass)
+    // Xposed / LSPosed API (provided by the framework at runtime)
+    compileOnly(libs.xposed.api)
     // Android 12+ system splash screen (branded; consistent API across versions)
     implementation(libs.androidx.core.splashscreen)
     // Backdrop blur for the glass control layer

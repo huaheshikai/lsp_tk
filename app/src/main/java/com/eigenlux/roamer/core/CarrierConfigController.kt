@@ -6,20 +6,18 @@ import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import android.util.Log
 import com.eigenlux.roamer.R
+import com.eigenlux.roamer.data.SimSpoofEntry
+import com.eigenlux.roamer.data.SpoofConfigStore
 
 /**
- * Orchestrates SIM enumeration, triggers instrumentation operations for override/restore,
- * and polls telephony state to confirm applied changes.
+ * Enumerates active SIMs and persists LSPosed spoofing rules in [SpoofConfigStore].
  */
 object CarrierConfigController {
 
     private const val TAG = "RoamerCtl"
 
-    private const val POLL_TIMEOUT_MS = 5000L
-    private const val POLL_INTERVAL_MS = 120L
-
     /**
-     * Result status for carrier config operations.
+     * Result status for carrier spoofing operations.
      */
     data class Result(
         val ok: Boolean,
@@ -41,42 +39,54 @@ object CarrierConfigController {
     }
 
     /**
-     * Enumerates active SIM slots and constructs corresponding [SimInfo] instances.
+     * Enumerates active SIM slots and overlays any active LSPosed spoof entries from [SpoofConfigStore].
      */
     @SuppressLint("MissingPermission")
     fun loadSims(ctx: Context): List<SimInfo> {
         val sm = ctx.getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE) as SubscriptionManager
         val subs = runCatching { sm.activeSubscriptionInfoList }.getOrNull().orEmpty()
-        val iccIds = runCatching { PrivilegedSubscriptionReader.readIccIds() }.getOrDefault(emptyMap())
         val defaultSubId = if (subs.size >= 2) {
             runCatching { SubscriptionManager.getDefaultSubscriptionId() }
                 .getOrDefault(SubscriptionManager.INVALID_SUBSCRIPTION_ID)
         } else {
-            SubscriptionManager.INVALID_SUBSCRIPTION_ID
+            subs.firstOrNull()?.subscriptionId ?: SubscriptionManager.INVALID_SUBSCRIPTION_ID
         }
+
+        val state = SpoofConfigStore.load(ctx)
+        if (defaultSubId != SubscriptionManager.INVALID_SUBSCRIPTION_ID && state.defaultSubId != defaultSubId) {
+            runCatching { SpoofConfigStore.save(ctx, state.copy(defaultSubId = defaultSubId)) }
+        }
+
         return subs.map { info ->
             val subId = info.subscriptionId
             val tm = tmFor(ctx, subId)
             val op = tm.simOperator.orEmpty()
-            val effectiveIso = tm.simCountryIso.orEmpty()
-            val curCarrier = tm.simOperatorName.ifBlank { info.carrierName?.toString().orEmpty() }
-            val realIso = MccUtil.countryFromMcc(op)
-            val overridden = realIso.isNotBlank() && effectiveIso.isNotBlank() &&
-                !realIso.equals(effectiveIso, ignoreCase = true)
+            val realMcc = op.take(3)
+            val realMnc = if (op.length > 3) op.substring(3) else ""
+            val realIso = MccUtil.countryFromMcc(op).ifBlank { tm.simCountryIso.orEmpty().lowercase() }
             val realCarrier = runCatching { tm.simCarrierIdName?.toString().orEmpty() }
-                .getOrDefault("").ifBlank { if (!overridden) curCarrier else "" }
+                .getOrDefault("")
+                .ifBlank { tm.simOperatorName.ifBlank { info.carrierName?.toString().orEmpty() } }
+
+            val spoof = state.bySubId(subId)
+            val overridden = spoof != null
+            val effectiveIso = spoof?.iso ?: realIso
+            val effectiveCarrier = spoof?.carrier?.ifBlank { realCarrier } ?: realCarrier
+            val effectiveMcc = if (spoof != null && state.spoofMccMnc) spoof.mcc else realMcc
+            val effectiveMnc = if (spoof != null && state.spoofMccMnc) spoof.mnc else realMnc
+
             SimInfo(
                 slot = info.simSlotIndex + 1,
                 subId = subId,
-                carrierName = curCarrier,
+                carrierName = effectiveCarrier,
                 countryIso = effectiveIso,
-                mcc = op.take(3),
-                mnc = if (op.length > 3) op.substring(3) else "",
-                iccId = iccIds[subId] ?: info.iccId.orEmpty(),
+                mcc = effectiveMcc,
+                mnc = effectiveMnc,
+                iccId = info.iccId.orEmpty(),
                 realCountryIso = realIso,
                 realCarrierName = realCarrier,
                 overridden = overridden,
-                isDefaultSub = subId == defaultSubId,
+                isDefaultSub = subs.size >= 2 && subId == defaultSubId,
             )
         }
     }
@@ -87,109 +97,83 @@ object CarrierConfigController {
     fun restore(ctx: Context, subId: Int): Result = restoreAll(ctx, listOf(subId))
 
     /**
-     * Triggers override operation for multiple SIM subscriptions and polls for state confirmation.
+     * Saves LSPosed spoof entries for [subIds] with ISO, carrier name, and derived MCC/MNC.
      */
+    @SuppressLint("MissingPermission")
     fun setOverrideAll(ctx: Context, subIds: List<Int>, iso: String?, name: String?): Result {
-        if (!ShizukuManager.hasPermission()) return Result(false, ctx.getString(R.string.err_shizuku_unavailable))
         if (subIds.isEmpty()) return Result(false, ctx.getString(R.string.err_no_target_sim))
-        val wantIso = iso?.takeIf { it.isNotBlank() }?.lowercase()
-        val extras = buildMap {
-            put("action", "set"); put("subId", subIds.joinToString(","))
-            iso?.takeIf { it.isNotBlank() }?.let { put("iso", it) }
-            name?.takeIf { it.isNotBlank() }?.let { put("name", it) }
-        }
+        val wantIso = iso?.trim()?.lowercase(java.util.Locale.ROOT)?.takeIf { it.isNotBlank() }
+            ?: return Result(false, ctx.getString(R.string.result_fail, ctx.getString(R.string.op_override), "empty ISO"))
+        val cleanName = name?.trim().orEmpty()
         val op = ctx.getString(R.string.op_override)
+
         return runCatching {
-            val outcome = InstrumentationTrigger.trigger(ctx, extras)
-            if (outcome?.ok == false) return@runCatching rejected(ctx, op, subIds, outcome)
-            val settled = { subId: Int -> wantIso == null || effectiveIso(ctx, subId) == wantIso }
-            val done = awaitSettled(subIds, outcome, settled)
-            summarize(ctx, op, subIds, done, "iso='${wantIso ?: "-"}' name='${name ?: "-"}'", outcome)
+            val sm = ctx.getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE) as SubscriptionManager
+            val slotBySub = runCatching { sm.activeSubscriptionInfoList }.getOrNull().orEmpty()
+                .associate { it.subscriptionId to it.simSlotIndex }
+            val mcc = MccUtil.mccForCountry(wantIso)
+            val mnc = MccUtil.mncForCarrier(wantIso, cleanName)
+
+            SpoofConfigStore.update(ctx) { cur ->
+                val nextEntries = cur.entries.toMutableMap()
+                for ((idx, subId) in subIds.withIndex()) {
+                    nextEntries[subId] = SimSpoofEntry(
+                        subId = subId,
+                        slotIndex = slotBySub[subId] ?: idx,
+                        iso = wantIso,
+                        carrier = cleanName,
+                        mcc = mcc,
+                        mnc = mnc,
+                    )
+                }
+                cur.copy(entries = nextEntries)
+            }
+
+            val detail = "iso='$wantIso' mcc/mnc='$mcc/$mnc' name='${cleanName.ifBlank { "-" }}'"
+            val msg = if (subIds.size == 1) {
+                ctx.getString(R.string.result_single_success, op, detail)
+            } else {
+                ctx.getString(R.string.result_all_success, op, subIds.size, detail)
+            }
+            Result(ok = true, output = msg, total = subIds.size, succeeded = subIds.size)
         }.getOrElse { fail(ctx, op, it) }
     }
 
     /**
-     * Triggers restore operation for multiple SIM subscriptions and polls until real ISO is reflected.
+     * Removes LSPosed spoof entries for [subIds].
      */
     fun restoreAll(ctx: Context, subIds: List<Int>): Result =
-        revertAll(ctx, subIds, "restore", R.string.op_restore, R.string.detail_iso_restored)
+        revertAll(ctx, subIds, clearEverything = false, opRes = R.string.op_restore, detailRes = R.string.detail_iso_restored)
 
     /**
-     * Writes back the real values and clears the override layer of multiple SIM subscriptions
-     * unconditionally. Recovers SIMs that [restoreAll] cannot target because they are not detected
-     * as overridden.
+     * Clears all stored LSPosed spoof entries unconditionally.
      */
     fun clearAll(ctx: Context, subIds: List<Int>): Result =
-        revertAll(ctx, subIds, "clear", R.string.op_clear, R.string.detail_layer_cleared)
+        revertAll(ctx, subIds, clearEverything = true, opRes = R.string.op_clear, detailRes = R.string.detail_layer_cleared)
 
-    private fun revertAll(ctx: Context, subIds: List<Int>, action: String, opRes: Int, detailRes: Int): Result {
-        if (!ShizukuManager.hasPermission()) return Result(false, ctx.getString(R.string.err_shizuku_unavailable))
-        if (subIds.isEmpty()) return Result(false, ctx.getString(R.string.err_no_target_sim))
-        val realIsos = subIds.associateWith { MccUtil.countryFromMcc(tmFor(ctx, it).simOperator.orEmpty()) }
-        val op = ctx.getString(opRes)
-        return runCatching {
-            val outcome = InstrumentationTrigger.trigger(ctx, mapOf("action" to action, "subId" to subIds.joinToString(",")))
-            if (outcome?.ok == false) return@runCatching rejected(ctx, op, subIds, outcome)
-            val settled = { subId: Int -> val ri = realIsos[subId].orEmpty(); ri.isBlank() || effectiveIso(ctx, subId) == ri }
-            val done = awaitSettled(subIds, outcome, settled)
-            summarize(ctx, op, subIds, done, ctx.getString(detailRes), outcome)
-        }.getOrElse { fail(ctx, op, it) }
-    }
-
-    /**
-     * Polls until every SIM the instrumentation did not report as failed satisfies [settled],
-     * then returns the SIMs that did.
-     */
-    private inline fun awaitSettled(
-        subIds: List<Int>,
-        outcome: InstrumentationOutcome?,
-        settled: (Int) -> Boolean,
-    ): List<Int> {
-        val candidates = subIds - outcome?.failures?.keys.orEmpty()
-        pollUntil { candidates.all(settled) }
-        return candidates.filter(settled)
-    }
-
-    private fun rejected(ctx: Context, op: String, subIds: List<Int>, outcome: InstrumentationOutcome): Result =
-        Result(
-            ok = false,
-            output = ctx.getString(R.string.result_fail, op, outcome.error.orEmpty()),
-            total = subIds.size,
-            succeeded = 0,
-        )
-
-    private fun summarize(
+    private fun revertAll(
         ctx: Context,
-        verb: String,
         subIds: List<Int>,
-        succeeded: List<Int>,
-        detail: String,
-        outcome: InstrumentationOutcome?,
+        clearEverything: Boolean,
+        opRes: Int,
+        detailRes: Int,
     ): Result {
-        val total = subIds.size
-        val n = succeeded.size
-        val failed = subIds - succeeded.toSet()
-        val output = when {
-            total == 1 -> if (n == 1) ctx.getString(R.string.result_single_success, verb, detail)
-                else ctx.getString(R.string.result_single_timeout, verb, POLL_TIMEOUT_MS.toInt(), detail)
-            n == total -> ctx.getString(R.string.result_all_success, verb, total, detail)
-            n == 0 -> ctx.getString(R.string.result_all_fail, verb, total, detail)
-            else -> ctx.getString(R.string.result_partial, verb, n, total, failed.joinToString(","))
-        }
-        val reasons = outcome?.failures.orEmpty().entries.joinToString("") { "\nsubId=${it.key}: ${it.value}" }
-        return Result(ok = n == total, output = output + reasons, total = total, succeeded = n)
-    }
-
-    private fun effectiveIso(ctx: Context, subId: Int): String =
-        runCatching { tmFor(ctx, subId).simCountryIso.orEmpty().lowercase() }.getOrDefault("")
-
-    private inline fun pollUntil(pred: () -> Boolean): Boolean {
-        val deadline = System.currentTimeMillis() + POLL_TIMEOUT_MS
-        while (System.currentTimeMillis() < deadline) {
-            if (pred()) return true
-            Thread.sleep(POLL_INTERVAL_MS)
-        }
-        return false
+        if (!clearEverything && subIds.isEmpty()) return Result(false, ctx.getString(R.string.err_no_target_sim))
+        val op = ctx.getString(opRes)
+        val count = subIds.size.coerceAtLeast(1)
+        return runCatching {
+            SpoofConfigStore.update(ctx) { cur ->
+                if (clearEverything) cur.copy(entries = emptyMap())
+                else cur.copy(entries = cur.entries - subIds.toSet())
+            }
+            val detail = ctx.getString(detailRes)
+            val msg = if (count == 1) {
+                ctx.getString(R.string.result_single_success, op, detail)
+            } else {
+                ctx.getString(R.string.result_all_success, op, count, detail)
+            }
+            Result(ok = true, output = msg, total = count, succeeded = count)
+        }.getOrElse { fail(ctx, op, it) }
     }
 
     private fun tmFor(ctx: Context, subId: Int): TelephonyManager =

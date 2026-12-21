@@ -5,6 +5,7 @@ on:
   push:
     branches: [ main ]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -39,3 +40,10 @@ jobs:
 
       - name: Unit tests + debug build
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: roamer-lsposed-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

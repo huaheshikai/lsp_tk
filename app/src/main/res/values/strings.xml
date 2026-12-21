@@ -1,6 +1,7 @@
 <resources>
     <!-- Brand name: same across locales. -->
     <string name="app_name">Roamer</string>
+    <string name="xposed_description">Spoof SIM country ISO, carrier name, MCC/MNC, network info, and per-app locale for scoped apps via LSPosed.</string>
 
     <!-- ===== Top bar / sections ===== -->
     <string name="cd_refresh_all">Refresh all info</string>
@@ -8,6 +9,7 @@
     <string name="settings_title">Settings</string>
     <string name="section_quick_switch">Quick switch</string>
     <string name="section_sim_details">SIM details</string>
+    <string name="section_spoof_options">Spoofing options</string>
     <string name="section_region_override">Region override</string>
     <string name="section_appearance">Appearance</string>
     <string name="section_log">Log</string>
@@ -22,7 +24,7 @@
     <string name="restore_all">Restore all</string>
     <string name="restore_all_count">Restore all (%1$d)</string>
     <string name="action_force_clear">Force clear</string>
-    <string name="force_clear_hint">Writes back the real values and clears the override layer of every SIM. Use it when Restore is unavailable but the carrier name or region is still wrong.</string>
+    <string name="force_clear_hint">Clears all saved LSPosed spoofing rules across every SIM.</string>
 
     <!-- ===== Empty / status messages ===== -->
     <string name="log_ready">Ready.</string>
@@ -31,11 +33,16 @@
     <string name="no_sim_to_mask">No active SIM found; nothing to override.</string>
     <string name="already_masked">Every SIM\'s region is already %1$s; nothing to override.</string>
 
-    <!-- ===== Shizuku banner ===== -->
-    <string name="shizuku_authorized">Shizuku authorized</string>
-    <string name="shizuku_not_running">Shizuku is not running. Start it first.</string>
-    <string name="shizuku_not_authorized">Shizuku not authorized</string>
-    <string name="action_grant">Request</string>
+    <!-- ===== LSPosed status banner ===== -->
+    <string name="lsposed_active">LSPosed module active</string>
+    <string name="lsposed_inactive">LSPosed module inactive. Enable Roamer in LSPosed and select target apps.</string>
+
+    <!-- ===== Spoofing options ===== -->
+    <string name="spoof_mcc_mnc">Spoof MCC / MNC</string>
+    <string name="spoof_mcc_mnc_hint">Override getSimOperator and SubscriptionInfo MCC/MNC to match the chosen region and carrier.</string>
+    <string name="spoof_network">Spoof network info</string>
+    <string name="spoof_network_hint">Also override getNetworkCountryIso, getNetworkOperator, and getNetworkOperatorName.</string>
+    <string name="spoof_scope_hint">Changes apply to apps enabled in LSPosed\'s scope for Roamer. Restart target apps after changing settings.</string>
 
     <!-- ===== SIM card ===== -->
     <string name="slot_label">Slot %1$d</string>
@@ -60,7 +67,6 @@
     <string name="action_copied">Copied</string>
 
     <!-- ===== Controller result messages ===== -->
-    <string name="err_shizuku_unavailable">Shizuku is not authorized or not running</string>
     <string name="err_no_target_sim">No target slot</string>
     <!-- Operation nouns, substituted as %1$s into the result templates below. -->
     <string name="op_override">Override</string>
@@ -108,7 +114,7 @@
 
     <!-- ===== Region override (phase-2) ===== -->
     <string name="region_follow_primary">Make app region follow the primary slot</string>
-    <string name="region_follow_hint">Reapplied when Roamer runs a SIM operation or refreshes; it is not a background service.</string>
+    <string name="region_follow_hint">Applied by the LSPosed hook when selected apps launch. Make sure those apps are also checked in LSPosed scope.</string>
     <string name="region_selected_apps">Selected apps</string>
     <string name="region_selected_count">%1$d selected</string>
     <string name="region_honesty">Many apps determine region from IP, GPS, or account rather than locale, so whether this takes effect depends on which source the app reads.</string>

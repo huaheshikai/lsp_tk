@@ -9,10 +9,6 @@ import android.util.Log
 object MccUtil {
     private const val TAG = "RoamerMcc"
 
-    init {
-        SystemServices.ensureHiddenApiAccess()
-    }
-
     /**
      * Resolves ISO country code from MCCMNC string.
      * Tries reflection first, falling back to static map if reflection fails.
@@ -59,6 +55,119 @@ object MccUtil {
      * Static MCC-to-ISO fallback lookup table for unit testing and offline fallback.
      */
     fun isoFromMccTable(mccMnc: String): String = FALLBACK[mccMnc.take(3)].orEmpty()
+
+    /**
+     * Returns a primary MCC for [iso], preferring curated defaults and falling back to [FALLBACK].
+     */
+    fun mccForCountry(iso: String): String {
+        val code = iso.lowercase(java.util.Locale.ROOT)
+        PRIMARY_MCC[code]?.let { return it }
+        return ISO_TO_MCC[code] ?: "001"
+    }
+
+    /**
+     * Returns a realistic MNC for [iso] and [carrier], falling back to "01" when unknown.
+     */
+    fun mncForCarrier(iso: String, carrier: String): String {
+        val key = "${iso.lowercase(java.util.Locale.ROOT)}:${carrier.trim().lowercase(java.util.Locale.ROOT)}"
+        return CARRIER_MNC[key] ?: "01"
+    }
+
+    /**
+     * Primary MCC overrides for countries that have multiple MCCs.
+     */
+    private val PRIMARY_MCC: Map<String, String> = mapOf(
+        "us" to "310",
+        "jp" to "440",
+        "cn" to "460",
+        "gb" to "234",
+        "in" to "404",
+        "ae" to "424",
+    )
+
+    /**
+     * Well-known carrier MNCs keyed by "<iso>:<lowercase carrier name>".
+     */
+    private val CARRIER_MNC: Map<String, String> = mapOf(
+        // US (310)
+        "us:at&t" to "410",
+        "us:t-mobile" to "260",
+        "us:verizon" to "480",
+        "us:boost mobile" to "120",
+        // Japan (440)
+        "jp:ntt docomo" to "10",
+        "jp:au" to "50",
+        "jp:softbank" to "20",
+        "jp:rakuten mobile" to "11",
+        // South Korea (450)
+        "kr:sk telecom" to "05",
+        "kr:kt" to "08",
+        "kr:lg u+" to "06",
+        // Hong Kong (454)
+        "hk:cmhk" to "12",
+        "hk:csl" to "00",
+        "hk:3" to "03",
+        "hk:smartone" to "06",
+        // Taiwan (466)
+        "tw:中華電信" to "92",
+        "tw:台灣大哥大" to "97",
+        "tw:遠傳電信" to "01",
+        // Chinese Mainland (460)
+        "cn:中国移动" to "00",
+        "cn:中国联通" to "01",
+        "cn:中国电信" to "03",
+        "cn:中国广电" to "15",
+        // Macao (455)
+        "mo:ctm" to "01",
+        "mo:china telecom" to "02",
+        // Singapore (525)
+        "sg:singtel" to "01",
+        "sg:starhub" to "05",
+        "sg:m1" to "03",
+        "sg:simba" to "10",
+        // Malaysia (502)
+        "my:celcomdigi" to "19",
+        "my:maxis" to "12",
+        "my:u mobile" to "18",
+        "my:yes" to "152",
+        "my:unifi" to "153",
+        // Thailand (520)
+        "th:true" to "04",
+        "th:ais" to "03",
+        "th:nt" to "00",
+        // UK (234)
+        "gb:o2" to "10",
+        "gb:ee" to "30",
+        "gb:vodafone" to "15",
+        "gb:three" to "20",
+        // Germany (262)
+        "de:telekom" to "01",
+        "de:vodafone" to "02",
+        "de:o2" to "03",
+        "de:1&1" to "23",
+        // France (208)
+        "fr:orange" to "01",
+        "fr:sfr" to "10",
+        "fr:bouygues telecom" to "20",
+        "fr:free" to "15",
+        // Canada (302)
+        "ca:rogers" to "720",
+        "ca:bell" to "610",
+        "ca:telus" to "220",
+        "ca:freedom mobile" to "490",
+        // Australia (505)
+        "au:telstra" to "01",
+        "au:optus" to "02",
+        "au:vodafone" to "03",
+    )
+
+    private val ISO_TO_MCC: Map<String, String> by lazy {
+        buildMap {
+            for ((mcc, iso) in FALLBACK) {
+                putIfAbsent(iso, mcc)
+            }
+        }
+    }
 
     private val FALLBACK: Map<String, String> = buildMap {
         fun region(vararg entries: Pair<Int, String>) = entries.forEach { (mcc, iso) -> put(mcc.toString(), iso) }

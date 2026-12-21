@@ -242,7 +242,6 @@ private fun MainScreen(
     val ctx = LocalContext.current
     val sims = vm.sims
     val busy = vm.busy
-    val shizukuGranted = vm.shizukuGranted
     val overriddenCount = sims.count { it.overridden }
     val scrollState = rememberScrollState()
     val hazeState = rememberHazeState()
@@ -305,9 +304,7 @@ private fun MainScreen(
                 verticalArrangement = Arrangement.spacedBy(Spacing.xxl),
             ) {
                 InfoSummaryBlock(
-                    shizukuAlive = vm.shizukuAlive,
-                    shizukuGranted = shizukuGranted,
-                    onRequestShizuku = { vm.requestShizuku() },
+                    moduleActive = vm.moduleActive,
                     sims = sims,
                 )
 
@@ -316,7 +313,7 @@ private fun MainScreen(
                         QuickSwitchRow(
                             isos = vm.quickSwitch,
                             sims = sims,
-                            enabled = !busy && shizukuGranted,
+                            enabled = !busy,
                             onPick = vm::maskAll,
                         )
                     }
@@ -337,7 +334,6 @@ private fun MainScreen(
                                     sim = sim,
                                     regions = vm.enabledRegions,
                                     busy = busy,
-                                    shizukuGranted = shizukuGranted,
                                     onOverride = { iso, name -> vm.override(sim.subId, iso, name) },
                                     onRestore = { vm.restore(sim.subId) },
                                 )
@@ -350,11 +346,65 @@ private fun MainScreen(
                             )
                             PlainButton(
                                 text = stringResource(R.string.action_force_clear),
-                                enabled = !busy && shizukuGranted,
+                                enabled = !busy,
                                 onClick = { vm.forceClearAll() },
                             )
                         }
                     }
+                }
+
+                Section(stringResource(R.string.section_spoof_options)) {
+                    GroupCard {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = Spacing.lg, vertical = Spacing.md),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    stringResource(R.string.spoof_mcc_mnc),
+                                    style = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Heading),
+                                )
+                                Footnote(stringResource(R.string.spoof_mcc_mnc_hint))
+                            }
+                            ToggleSwitch(
+                                checked = vm.spoofMccMnc,
+                                onCheckedChange = { vm.setSpoofMccMnc(it) },
+                            )
+                        }
+                        RowDivider()
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = Spacing.lg, vertical = Spacing.md),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    stringResource(R.string.spoof_network),
+                                    style = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Heading),
+                                )
+                                Footnote(stringResource(R.string.spoof_network_hint))
+                            }
+                            ToggleSwitch(
+                                checked = vm.spoofNetwork,
+                                onCheckedChange = { vm.setSpoofNetwork(it) },
+                            )
+                        }
+                    }
+                    Footnote(
+                        stringResource(R.string.spoof_scope_hint),
+                        modifier = Modifier.padding(horizontal = Spacing.xs),
+                    )
                 }
 
                 Section(stringResource(R.string.section_region_override)) {
@@ -379,12 +429,11 @@ private fun MainScreen(
                             }
                             ToggleSwitch(
                                 checked = vm.regionMasterOn,
-                                enabled = shizukuGranted,
                                 onCheckedChange = { vm.setRegionMaster(it) },
                             )
                         }
                         RowDivider()
-                        val appsEnabled = vm.regionMasterOn && shizukuGranted
+                        val appsEnabled = vm.regionMasterOn
                         val contentAlpha = if (appsEnabled) 1f else 0.38f
                         Row(
                             modifier = Modifier
@@ -473,7 +522,7 @@ private fun MainScreen(
             RestoreAllBar(
                 hazeState = hazeState,
                 count = shownCount,
-                enabled = !busy && shizukuGranted,
+                enabled = !busy,
                 onClick = { vm.restoreAll() },
             )
         }
@@ -717,9 +766,7 @@ private fun QuickSwitchRow(isos: List<String>, sims: List<SimInfo>, enabled: Boo
 
 @Composable
 private fun InfoSummaryBlock(
-    shizukuAlive: Boolean,
-    shizukuGranted: Boolean,
-    onRequestShizuku: () -> Unit,
+    moduleActive: Boolean,
     sims: List<SimInfo>,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -733,7 +780,7 @@ private fun InfoSummaryBlock(
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            ShizukuStatusBanner(alive = shizukuAlive, granted = shizukuGranted, onRequest = onRequestShizuku)
+            ModuleStatusBanner(active = moduleActive)
         }
         if (sims.isNotEmpty()) {
             Row(
@@ -812,8 +859,8 @@ private fun MiniSimTile(sim: SimInfo, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ShizukuStatusBanner(alive: Boolean, granted: Boolean, onRequest: () -> Unit) {
-    if (alive && granted) {
+private fun ModuleStatusBanner(active: Boolean) {
+    if (active) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -825,7 +872,7 @@ private fun ShizukuStatusBanner(alive: Boolean, granted: Boolean, onRequest: () 
                 modifier = Modifier.size(18.dp),
             )
             Text(
-                stringResource(R.string.shizuku_authorized),
+                stringResource(R.string.lsposed_active),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -836,7 +883,7 @@ private fun ShizukuStatusBanner(alive: Boolean, granted: Boolean, onRequest: () 
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.shapes.large)
-            .padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.sm, bottom = Spacing.sm)
+            .padding(horizontal = Spacing.lg, vertical = Spacing.sm)
             .heightIn(min = 40.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -848,14 +895,11 @@ private fun ShizukuStatusBanner(alive: Boolean, granted: Boolean, onRequest: () 
             modifier = Modifier.size(20.dp),
         )
         Text(
-            if (!alive) stringResource(R.string.shizuku_not_running) else stringResource(R.string.shizuku_not_authorized),
+            stringResource(R.string.lsposed_inactive),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onTertiaryContainer,
             modifier = Modifier.weight(1f),
         )
-        if (alive && !granted) {
-            SoftButton(onClick = onRequest) { Text(stringResource(R.string.action_grant)) }
-        }
     }
 }
 
@@ -864,7 +908,6 @@ private fun SimCard(
     sim: SimInfo,
     regions: List<RegionConfig>,
     busy: Boolean,
-    shizukuGranted: Boolean,
     onOverride: (iso: String, name: String) -> Unit,
     onRestore: () -> Unit,
 ) {
@@ -957,14 +1000,14 @@ private fun SimCard(
                     selected = selected,
                     regions = regions,
                     excludeIso = sim.realCountryIso,
-                    enabled = !busy && shizukuGranted,
+                    enabled = !busy,
                     onSelect = { selectedIso = it.iso },
                 )
                 RowDivider()
                 CarrierMenuRow(
                     value = carrierName,
                     carriers = selected?.enabledCarriers.orEmpty(),
-                    enabled = !busy && shizukuGranted && selected != null,
+                    enabled = !busy && selected != null,
                     onSelect = { carrierName = it },
                 )
             }
@@ -975,12 +1018,12 @@ private fun SimCard(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.End),
             ) {
                 SoftButton(
-                    enabled = !busy && shizukuGranted && sim.overridden,
+                    enabled = !busy && sim.overridden,
                     onClick = onRestore,
                 ) { Text(stringResource(R.string.action_restore)) }
                 PrimaryButton(
                     // A region without carriers is overridden by ISO alone.
-                    enabled = !busy && shizukuGranted && selected != null &&
+                    enabled = !busy && selected != null &&
                         (carrierName.isNotBlank() || selected.enabledCarriers.isEmpty()),
                     onClick = { selected?.let { onOverride(it.iso, carrierName) } },
                 ) {

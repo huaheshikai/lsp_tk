@@ -11,7 +11,6 @@ import androidx.lifecycle.viewModelScope
 import com.eigenlux.roamer.core.CarrierConfigController
 import com.eigenlux.roamer.core.LocaleOverrideController
 import com.eigenlux.roamer.core.RegionLogic
-import com.eigenlux.roamer.core.ShizukuManager
 import com.eigenlux.roamer.core.SimInfo
 import com.eigenlux.roamer.data.AppLocaleStore
 import com.eigenlux.roamer.data.Carrier
@@ -22,13 +21,14 @@ import com.eigenlux.roamer.data.RegionConfig
 import com.eigenlux.roamer.data.RegionRules
 import com.eigenlux.roamer.data.RegionStore
 import com.eigenlux.roamer.data.RoamerConfig
+import com.eigenlux.roamer.data.SpoofConfigStore
 import com.eigenlux.roamer.ui.CustomRegionNames
+import com.eigenlux.roamer.xposed.ModuleStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import rikka.shizuku.Shizuku
 
 /** Pages that open over the main screen. */
 internal sealed interface Screen {
@@ -46,7 +46,7 @@ internal enum class LogLevel { INFO, SUCCESS, ERROR, WARNING }
 internal data class LogState(val level: LogLevel, val message: String)
 
 /**
- * Holds the main screen state and runs SIM operations, so both survive configuration changes.
+ * Holds the main screen state and manages LSPosed SIM spoofing configuration.
  */
 internal class MainViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -64,9 +64,11 @@ internal class MainViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var refreshing by mutableStateOf(false)
         private set
-    var shizukuAlive by mutableStateOf(ShizukuManager.isBinderAlive())
+    var moduleActive by mutableStateOf(ModuleStatus.isActive())
         private set
-    var shizukuGranted by mutableStateOf(ShizukuManager.hasPermission())
+    var spoofMccMnc by mutableStateOf(SpoofConfigStore.load(app).spoofMccMnc)
+        private set
+    var spoofNetwork by mutableStateOf(SpoofConfigStore.load(app).spoofNetwork)
         private set
     var regionMasterOn by mutableStateOf(AppLocaleStore.isMasterOn(app))
         private set
@@ -105,45 +107,27 @@ internal class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val opMutex = Mutex()
 
-    private val permListener = Shizuku.OnRequestPermissionResultListener { _, _ -> onShizukuChanged() }
-    private val aliveListener = Shizuku.OnBinderReceivedListener { onShizukuChanged() }
-    private val deadListener = Shizuku.OnBinderDeadListener { onShizukuChanged() }
-
-    init {
-        Shizuku.addRequestPermissionResultListener(permListener)
-        Shizuku.addBinderReceivedListenerSticky(aliveListener)
-        Shizuku.addBinderDeadListener(deadListener)
-    }
-
-    override fun onCleared() {
-        Shizuku.removeRequestPermissionResultListener(permListener)
-        Shizuku.removeBinderReceivedListener(aliveListener)
-        Shizuku.removeBinderDeadListener(deadListener)
-    }
-
-    /**
-     * Re-reads Shizuku status. Returns true when permission was just gained.
-     */
-    private fun refreshShizuku(): Boolean {
-        shizukuAlive = ShizukuManager.isBinderAlive()
-        val granted = ShizukuManager.hasPermission()
-        val gained = granted && !shizukuGranted
-        shizukuGranted = granted
-        return gained
-    }
-
-    private fun onShizukuChanged() {
-        if (refreshShizuku()) reloadSims()
-    }
-
-    fun requestShizuku() {
-        ShizukuManager.requestPermission()
-        onShizukuChanged()
-    }
-
     fun refreshAll() {
-        refreshShizuku()
+        moduleActive = ModuleStatus.isActive()
+        val state = SpoofConfigStore.load(ctx)
+        spoofMccMnc = state.spoofMccMnc
+        spoofNetwork = state.spoofNetwork
         reloadSims()
+    }
+
+    fun setSpoofMccMnc(on: Boolean) {
+        spoofMccMnc = on
+        viewModelScope.launch(Dispatchers.IO) {
+            SpoofConfigStore.update(ctx) { it.copy(spoofMccMnc = on) }
+            loadAndSync()
+        }
+    }
+
+    fun setSpoofNetwork(on: Boolean) {
+        spoofNetwork = on
+        viewModelScope.launch(Dispatchers.IO) {
+            SpoofConfigStore.update(ctx) { it.copy(spoofNetwork = on) }
+        }
     }
 
     private fun reloadSims() {
@@ -204,7 +188,6 @@ internal class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun forceClearAll() {
         val subIds = sims.map { it.subId }
-        if (subIds.isEmpty()) return info(ctx.getString(R.string.no_active_sim))
         runOp { CarrierConfigController.clearAll(ctx, subIds) }
     }
 
@@ -218,7 +201,6 @@ internal class MainViewModel(app: Application) : AndroidViewModel(app) {
             return info(ctx.getString(R.string.already_masked, iso.uppercase()))
         }
         val name = carriersOf(iso).firstOrNull().orEmpty()
-        // Sequential on purpose: overlapping shell delegations drop each other's permissions.
         runOp {
             listOfNotNull(
                 plan.restore.takeIf { it.isNotEmpty() }?.let { CarrierConfigController.restoreAll(ctx, it) },
