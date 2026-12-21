@@ -27,4 +27,5 @@ data class SimInfo(
     val realCarrierName: String,
     val overridden: Boolean,
     val isDefaultSub: Boolean = false,
+    val virtual: Boolean = false,
 )

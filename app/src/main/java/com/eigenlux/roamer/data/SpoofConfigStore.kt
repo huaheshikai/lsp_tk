@@ -2,6 +2,7 @@ package com.eigenlux.roamer.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.eigenlux.roamer.xposed.ModuleStatus
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -20,11 +21,14 @@ data class SimSpoofEntry(
 }
 
 /**
- * Full LSPosed spoofing state shared between the Roamer UI and hooked target apps.
+ * Full libxposed API 102 spoofing state shared between the Roamer UI and hooked target apps.
  */
 data class SpoofState(
     val spoofMccMnc: Boolean = true,
     val spoofNetwork: Boolean = true,
+    val spoofTimeZone: Boolean = true,
+    val hideCellInfo: Boolean = false,
+    val verboseLog: Boolean = false,
     val regionMasterOn: Boolean = false,
     val primaryLocale: String = "",
     val defaultSubId: Int = -1,
@@ -51,7 +55,7 @@ data class SpoofState(
 }
 
 /**
- * Pure JSON encoder/decoder for [SpoofState], shared by UI persistence and XSharedPreferences reader.
+ * Pure JSON encoder/decoder for [SpoofState], shared by UI persistence and RemotePreferences reader.
  */
 object SpoofStateCodec {
 
@@ -59,6 +63,9 @@ object SpoofStateCodec {
         val root = JSONObject()
         root.put("spoofMccMnc", state.spoofMccMnc)
         root.put("spoofNetwork", state.spoofNetwork)
+        root.put("spoofTimeZone", state.spoofTimeZone)
+        root.put("hideCellInfo", state.hideCellInfo)
+        root.put("verboseLog", state.verboseLog)
         root.put("regionMasterOn", state.regionMasterOn)
         root.put("primaryLocale", state.primaryLocale)
         root.put("defaultSubId", state.defaultSubId)
@@ -112,6 +119,9 @@ object SpoofStateCodec {
             SpoofState(
                 spoofMccMnc = root.optBoolean("spoofMccMnc", true),
                 spoofNetwork = root.optBoolean("spoofNetwork", true),
+                spoofTimeZone = root.optBoolean("spoofTimeZone", true),
+                hideCellInfo = root.optBoolean("hideCellInfo", false),
+                verboseLog = root.optBoolean("verboseLog", false),
                 regionMasterOn = root.optBoolean("regionMasterOn", false),
                 primaryLocale = root.optString("primaryLocale", ""),
                 defaultSubId = root.optInt("defaultSubId", -1),
@@ -123,26 +133,33 @@ object SpoofStateCodec {
 }
 
 /**
- * World-readable SharedPreferences backing store for LSPosed's New XSharedPreferences.
+ * Dual-write store: persists to local private SharedPreferences (always available even before the
+ * framework binds) and mirrors to libxposed API 102 RemotePreferences for hooked target processes.
  */
 object SpoofConfigStore {
     const val PREFS_NAME = "roamer_spoof_prefs"
     const val KEY_STATE_JSON = "spoof_state_json"
 
-    @Suppress("DEPRECATION")
-    private fun prefs(ctx: Context): SharedPreferences = try {
-        ctx.getSharedPreferences(PREFS_NAME, Context.MODE_WORLD_READABLE)
-    } catch (_: SecurityException) {
-        // When LSPosed is not active, Android rejects MODE_WORLD_READABLE; fall back to MODE_PRIVATE
-        // so the user can still prepare their configuration before activating the module.
+    private fun localPrefs(ctx: Context): SharedPreferences =
         ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    fun load(ctx: Context): SpoofState {
+        val raw = localPrefs(ctx).getString(KEY_STATE_JSON, null)
+            ?: ModuleStatus.remotePreferences(PREFS_NAME)?.getString(KEY_STATE_JSON, null)
+        return SpoofStateCodec.decode(raw)
     }
 
-    fun load(ctx: Context): SpoofState =
-        SpoofStateCodec.decode(prefs(ctx).getString(KEY_STATE_JSON, null))
-
     fun save(ctx: Context, state: SpoofState) {
-        prefs(ctx).edit().putString(KEY_STATE_JSON, SpoofStateCodec.encode(state)).commit()
+        val encoded = SpoofStateCodec.encode(state)
+        localPrefs(ctx).edit().putString(KEY_STATE_JSON, encoded).apply()
+        ModuleStatus.remotePreferences(PREFS_NAME)
+            ?.edit()?.putString(KEY_STATE_JSON, encoded)?.apply()
+    }
+
+    fun syncToRemote(ctx: Context) {
+        val encoded = localPrefs(ctx).getString(KEY_STATE_JSON, null) ?: return
+        ModuleStatus.remotePreferences(PREFS_NAME)
+            ?.edit()?.putString(KEY_STATE_JSON, encoded)?.apply()
     }
 
     fun update(ctx: Context, transform: (SpoofState) -> SpoofState): SpoofState {

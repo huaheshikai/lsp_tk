@@ -35,14 +35,21 @@
 
     <!-- ===== LSPosed status banner ===== -->
     <string name="lsposed_active">LSPosed module active</string>
-    <string name="lsposed_inactive">LSPosed module inactive. Enable Roamer in LSPosed and select target apps.</string>
+    <string name="lsposed_active_with_info">Module active · %1$s</string>
+    <string name="lsposed_inactive">LSPosed module inactive. Enable Roamer in LSPosed (API 101/102) and select target apps.</string>
 
     <!-- ===== Spoofing options ===== -->
     <string name="spoof_mcc_mnc">Spoof MCC / MNC</string>
-    <string name="spoof_mcc_mnc_hint">Override getSimOperator and SubscriptionInfo MCC/MNC to match the chosen region and carrier.</string>
+    <string name="spoof_mcc_mnc_hint">Override getSimOperator, SubscriptionInfo, and Resources Configuration MCC/MNC.</string>
     <string name="spoof_network">Spoof network info</string>
-    <string name="spoof_network_hint">Also override getNetworkCountryIso, getNetworkOperator, and getNetworkOperatorName.</string>
-    <string name="spoof_scope_hint">Changes apply to apps enabled in LSPosed\'s scope for Roamer. Restart target apps after changing settings.</string>
+    <string name="spoof_network_hint">Also override getNetworkCountryIso, getNetworkOperator, getNetworkOperatorName, and roaming status.</string>
+    <string name="spoof_timezone">Sync time zone</string>
+    <string name="spoof_timezone_hint">Set TimeZone.getDefault() in scoped apps to the primary time zone of the spoofed country.</string>
+    <string name="spoof_hide_cell_info">Hide cell tower info</string>
+    <string name="spoof_hide_cell_info_hint">Return an empty list for getAllCellInfo() to prevent leaking real MCC/MNC from nearby towers.</string>
+    <string name="spoof_verbose_log">Verbose hook logging</string>
+    <string name="spoof_verbose_log_hint">Write intercepted telephony and region calls to the LSPosed log for troubleshooting.</string>
+    <string name="spoof_scope_hint">Changes sync in real time via libxposed RemotePreferences to apps in LSPosed scope. Restart target apps if cached values persist.</string>
 
     <!-- ===== SIM card ===== -->
     <string name="slot_label">Slot %1$d</string>
@@ -50,10 +57,12 @@
     <string name="value_current">Current</string>
     <string name="field_country">Country/Region</string>
     <string name="field_carrier">Carrier name</string>
+    <string name="field_mcc_mnc">MCC / MNC</string>
     <string name="field_select">Select</string>
     <string name="badge_overridden">Overridden</string>
     <string name="cd_overridden">Overridden</string>
     <string name="badge_default_sub">Primary</string>
+    <string name="badge_virtual_sim">Virtual</string>
     <string name="action_restore">Restore</string>
     <string name="action_override">Override</string>
     <string name="action_override_to">Override → %1$s</string>

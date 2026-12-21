@@ -25,7 +25,7 @@ object OpenSourceLicenses {
         OpenSourceLibrary("AndroidX", "Apache-2.0", "https://github.com/androidx/androidx"),
         OpenSourceLibrary("Jetpack Compose", "Apache-2.0", "https://developer.android.com/jetpack/compose"),
         OpenSourceLibrary("Material Icons", "Apache-2.0", "https://github.com/google/material-design-icons"),
-        OpenSourceLibrary("Xposed API", "Apache-2.0", "https://github.com/rovo89/XposedBridge"),
+        OpenSourceLibrary("libxposed API & Service", "Apache-2.0", "https://github.com/libxposed/api"),
         OpenSourceLibrary("Haze", "Apache-2.0", "https://github.com/chrisbanes/haze"),
     )
 }

@@ -74,6 +74,66 @@ object MccUtil {
     }
 
     /**
+     * Returns the primary IANA time zone ID for [iso], or null when unknown.
+     */
+    fun timeZoneForCountry(iso: String): String? =
+        COUNTRY_TIMEZONE[iso.lowercase(java.util.Locale.ROOT)]
+
+    private val COUNTRY_TIMEZONE: Map<String, String> = mapOf(
+        "us" to "America/New_York",
+        "jp" to "Asia/Tokyo",
+        "kr" to "Asia/Seoul",
+        "hk" to "Asia/Hong_Kong",
+        "tw" to "Asia/Taipei",
+        "cn" to "Asia/Shanghai",
+        "mo" to "Asia/Macau",
+        "sg" to "Asia/Singapore",
+        "my" to "Asia/Kuala_Lumpur",
+        "th" to "Asia/Bangkok",
+        "vn" to "Asia/Ho_Chi_Minh",
+        "id" to "Asia/Jakarta",
+        "ph" to "Asia/Manila",
+        "in" to "Asia/Kolkata",
+        "ca" to "America/Toronto",
+        "br" to "America/Sao_Paulo",
+        "gb" to "Europe/London",
+        "de" to "Europe/Berlin",
+        "fr" to "Europe/Paris",
+        "it" to "Europe/Rome",
+        "es" to "Europe/Madrid",
+        "nl" to "Europe/Amsterdam",
+        "ch" to "Europe/Zurich",
+        "ru" to "Europe/Moscow",
+        "ae" to "Asia/Dubai",
+        "au" to "Australia/Sydney",
+        "nz" to "Pacific/Auckland",
+        "tr" to "Europe/Istanbul",
+        "sa" to "Asia/Riyadh",
+        "il" to "Asia/Jerusalem",
+        "se" to "Europe/Stockholm",
+        "no" to "Europe/Oslo",
+        "dk" to "Europe/Copenhagen",
+        "fi" to "Europe/Helsinki",
+        "pl" to "Europe/Warsaw",
+        "ua" to "Europe/Kyiv",
+        "at" to "Europe/Vienna",
+        "be" to "Europe/Brussels",
+        "pt" to "Europe/Lisbon",
+        "ie" to "Europe/Dublin",
+        "gr" to "Europe/Athens",
+        "cz" to "Europe/Prague",
+        "mx" to "America/Mexico_City",
+        "ar" to "America/Argentina/Buenos_Aires",
+        "cl" to "America/Santiago",
+        "co" to "America/Bogota",
+        "za" to "Africa/Johannesburg",
+        "eg" to "Africa/Cairo",
+        "ng" to "Africa/Lagos",
+        "pk" to "Asia/Karachi",
+        "bd" to "Asia/Dhaka",
+    )
+
+    /**
      * Primary MCC overrides for countries that have multiple MCCs.
      */
     private val PRIMARY_MCC: Map<String, String> = mapOf(

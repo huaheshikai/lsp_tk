@@ -73,8 +73,9 @@ dependencies {
     // Provides the current androidx.lifecycle.compose.LocalLifecycleOwner (the compose-ui one is deprecated)
     implementation(libs.androidx.lifecycle.runtime.compose)
 
-    // Xposed / LSPosed API (provided by the framework at runtime)
-    compileOnly(libs.xposed.api)
+    // libxposed API 102 (API provided by framework at runtime; service client bundled in app)
+    compileOnly(libs.libxposed.api)
+    implementation(libs.libxposed.service)
     // Android 12+ system splash screen (branded; consistent API across versions)
     implementation(libs.androidx.core.splashscreen)
     // Backdrop blur for the glass control layer

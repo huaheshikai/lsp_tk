@@ -11,7 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Unit tests for [SpoofStateCodec] and MCC/MNC lookup helpers.
+ * Unit tests for [SpoofStateCodec], MCC/MNC lookup helpers, and country time zone mapping.
  */
 class SpoofStateCodecTest {
 
@@ -20,6 +20,9 @@ class SpoofStateCodecTest {
         val original = SpoofState(
             spoofMccMnc = true,
             spoofNetwork = false,
+            spoofTimeZone = true,
+            hideCellInfo = true,
+            verboseLog = true,
             regionMasterOn = true,
             primaryLocale = "ja-JP",
             defaultSubId = 2,
@@ -41,16 +44,22 @@ class SpoofStateCodecTest {
         val state = SpoofStateCodec.decode("not-json")
         assertTrue(state.spoofMccMnc)
         assertTrue(state.spoofNetwork)
+        assertTrue(state.spoofTimeZone)
+        assertFalse(state.hideCellInfo)
+        assertFalse(state.verboseLog)
         assertFalse(state.regionMasterOn)
         assertNull(state.resolve())
     }
 
     @Test
-    fun `mcc and mnc lookups resolve curated values and fallback cleanly`() {
+    fun `mcc, mnc, and timezone lookups resolve curated values and fallback cleanly`() {
         assertEquals("440", MccUtil.mccForCountry("jp"))
         assertEquals("10", MccUtil.mncForCarrier("jp", "NTT docomo"))
         assertEquals("310", MccUtil.mccForCountry("US"))
         assertEquals("410", MccUtil.mncForCarrier("us", "AT&T"))
         assertEquals("01", MccUtil.mncForCarrier("jp", "Unknown Carrier"))
+        assertEquals("Asia/Tokyo", MccUtil.timeZoneForCountry("jp"))
+        assertEquals("America/New_York", MccUtil.timeZoneForCountry("US"))
+        assertNull(MccUtil.timeZoneForCountry("xx"))
     }
 }

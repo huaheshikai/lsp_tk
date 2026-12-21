@@ -46,7 +46,7 @@ internal enum class LogLevel { INFO, SUCCESS, ERROR, WARNING }
 internal data class LogState(val level: LogLevel, val message: String)
 
 /**
- * Holds the main screen state and manages LSPosed SIM spoofing configuration.
+ * Holds the main screen state and manages libxposed API 102 SIM spoofing configuration.
  */
 internal class MainViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -64,11 +64,19 @@ internal class MainViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var refreshing by mutableStateOf(false)
         private set
-    var moduleActive by mutableStateOf(ModuleStatus.isActive())
+    var moduleActive by mutableStateOf(false)
         private set
-    var spoofMccMnc by mutableStateOf(SpoofConfigStore.load(app).spoofMccMnc)
+    var frameworkInfo by mutableStateOf<String?>(null)
         private set
-    var spoofNetwork by mutableStateOf(SpoofConfigStore.load(app).spoofNetwork)
+    var spoofMccMnc by mutableStateOf(true)
+        private set
+    var spoofNetwork by mutableStateOf(true)
+        private set
+    var spoofTimeZone by mutableStateOf(true)
+        private set
+    var hideCellInfo by mutableStateOf(false)
+        private set
+    var verboseLog by mutableStateOf(false)
         private set
     var regionMasterOn by mutableStateOf(AppLocaleStore.isMasterOn(app))
         private set
@@ -97,21 +105,53 @@ internal class MainViewModel(app: Application) : AndroidViewModel(app) {
         CountryPresets.all.mapTo(this) { it.iso }
     }
 
-    init {
-        CustomRegionNames.names = customRegions.associate { it.iso to it.name }
-    }
-
     /** ISO codes shown in the quick-switch row, in order. */
     var quickSwitch by mutableStateOf(RegionStore.loadQuickSwitch(app, regions))
         private set
 
     private val opMutex = Mutex()
 
-    fun refreshAll() {
+    private val serviceListener: () -> Unit = {
+        viewModelScope.launch(Dispatchers.Main) {
+            refreshServiceStatus()
+        }
+    }
+
+    init {
+        CustomRegionNames.names = customRegions.associate { it.iso to it.name }
+        ModuleStatus.init(app)
+        ModuleStatus.addListener(serviceListener)
+        refreshServiceStatus()
+        loadSpoofFlags()
+    }
+
+    override fun onCleared() {
+        ModuleStatus.removeListener(serviceListener)
+    }
+
+    private fun refreshServiceStatus() {
         moduleActive = ModuleStatus.isActive()
+        frameworkInfo = if (moduleActive) {
+            val name = ModuleStatus.frameworkName()?.takeIf { it.isNotBlank() } ?: "LSPosed"
+            val api = ModuleStatus.xposedVersion()
+            if (api > 0) "$name (API $api)" else name
+        } else {
+            null
+        }
+    }
+
+    private fun loadSpoofFlags() {
         val state = SpoofConfigStore.load(ctx)
         spoofMccMnc = state.spoofMccMnc
         spoofNetwork = state.spoofNetwork
+        spoofTimeZone = state.spoofTimeZone
+        hideCellInfo = state.hideCellInfo
+        verboseLog = state.verboseLog
+    }
+
+    fun refreshAll() {
+        refreshServiceStatus()
+        loadSpoofFlags()
         reloadSims()
     }
 
@@ -127,6 +167,27 @@ internal class MainViewModel(app: Application) : AndroidViewModel(app) {
         spoofNetwork = on
         viewModelScope.launch(Dispatchers.IO) {
             SpoofConfigStore.update(ctx) { it.copy(spoofNetwork = on) }
+        }
+    }
+
+    fun setSpoofTimeZone(on: Boolean) {
+        spoofTimeZone = on
+        viewModelScope.launch(Dispatchers.IO) {
+            SpoofConfigStore.update(ctx) { it.copy(spoofTimeZone = on) }
+        }
+    }
+
+    fun setHideCellInfo(on: Boolean) {
+        hideCellInfo = on
+        viewModelScope.launch(Dispatchers.IO) {
+            SpoofConfigStore.update(ctx) { it.copy(hideCellInfo = on) }
+        }
+    }
+
+    fun setVerboseLog(on: Boolean) {
+        verboseLog = on
+        viewModelScope.launch(Dispatchers.IO) {
+            SpoofConfigStore.update(ctx) { it.copy(verboseLog = on) }
         }
     }
 
@@ -175,8 +236,8 @@ internal class MainViewModel(app: Application) : AndroidViewModel(app) {
         logEvent++
     }
 
-    fun override(subId: Int, iso: String, name: String) =
-        runOp { CarrierConfigController.setOverride(ctx, subId, iso, name) }
+    fun override(subId: Int, iso: String, name: String, mcc: String? = null, mnc: String? = null) =
+        runOp { CarrierConfigController.setOverride(ctx, subId, iso, name, mcc, mnc) }
 
     fun restore(subId: Int) = runOp { CarrierConfigController.restore(ctx, subId) }
 

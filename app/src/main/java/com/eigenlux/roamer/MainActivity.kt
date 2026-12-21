@@ -54,9 +54,13 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CheckCircle
@@ -119,6 +123,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.eigenlux.roamer.core.Diagnostics
+import com.eigenlux.roamer.core.MccUtil
 import com.eigenlux.roamer.core.RegionLogic
 import com.eigenlux.roamer.core.SimInfo
 import com.eigenlux.roamer.data.AppLocaleStore
@@ -305,6 +310,7 @@ private fun MainScreen(
             ) {
                 InfoSummaryBlock(
                     moduleActive = vm.moduleActive,
+                    frameworkInfo = vm.frameworkInfo,
                     sims = sims,
                 )
 
@@ -334,7 +340,7 @@ private fun MainScreen(
                                     sim = sim,
                                     regions = vm.enabledRegions,
                                     busy = busy,
-                                    onOverride = { iso, name -> vm.override(sim.subId, iso, name) },
+                                    onOverride = { iso, name, mcc, mnc -> vm.override(sim.subId, iso, name, mcc, mnc) },
                                     onRestore = { vm.restore(sim.subId) },
                                 )
                             }
@@ -355,51 +361,40 @@ private fun MainScreen(
 
                 Section(stringResource(R.string.section_spoof_options)) {
                     GroupCard {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = Spacing.lg, vertical = Spacing.md),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-                        ) {
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
-                            ) {
-                                Text(
-                                    stringResource(R.string.spoof_mcc_mnc),
-                                    style = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Heading),
-                                )
-                                Footnote(stringResource(R.string.spoof_mcc_mnc_hint))
-                            }
-                            ToggleSwitch(
-                                checked = vm.spoofMccMnc,
-                                onCheckedChange = { vm.setSpoofMccMnc(it) },
-                            )
-                        }
+                        SpoofToggleRow(
+                            title = stringResource(R.string.spoof_mcc_mnc),
+                            hint = stringResource(R.string.spoof_mcc_mnc_hint),
+                            checked = vm.spoofMccMnc,
+                            onCheckedChange = { vm.setSpoofMccMnc(it) },
+                        )
                         RowDivider()
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = Spacing.lg, vertical = Spacing.md),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-                        ) {
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
-                            ) {
-                                Text(
-                                    stringResource(R.string.spoof_network),
-                                    style = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Heading),
-                                )
-                                Footnote(stringResource(R.string.spoof_network_hint))
-                            }
-                            ToggleSwitch(
-                                checked = vm.spoofNetwork,
-                                onCheckedChange = { vm.setSpoofNetwork(it) },
-                            )
-                        }
+                        SpoofToggleRow(
+                            title = stringResource(R.string.spoof_network),
+                            hint = stringResource(R.string.spoof_network_hint),
+                            checked = vm.spoofNetwork,
+                            onCheckedChange = { vm.setSpoofNetwork(it) },
+                        )
+                        RowDivider()
+                        SpoofToggleRow(
+                            title = stringResource(R.string.spoof_timezone),
+                            hint = stringResource(R.string.spoof_timezone_hint),
+                            checked = vm.spoofTimeZone,
+                            onCheckedChange = { vm.setSpoofTimeZone(it) },
+                        )
+                        RowDivider()
+                        SpoofToggleRow(
+                            title = stringResource(R.string.spoof_hide_cell_info),
+                            hint = stringResource(R.string.spoof_hide_cell_info_hint),
+                            checked = vm.hideCellInfo,
+                            onCheckedChange = { vm.setHideCellInfo(it) },
+                        )
+                        RowDivider()
+                        SpoofToggleRow(
+                            title = stringResource(R.string.spoof_verbose_log),
+                            hint = stringResource(R.string.spoof_verbose_log_hint),
+                            checked = vm.verboseLog,
+                            onCheckedChange = { vm.setVerboseLog(it) },
+                        )
                     }
                     Footnote(
                         stringResource(R.string.spoof_scope_hint),
@@ -765,8 +760,40 @@ private fun QuickSwitchRow(isos: List<String>, sims: List<SimInfo>, enabled: Boo
 }
 
 @Composable
+private fun SpoofToggleRow(
+    title: String,
+    hint: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Spacing.lg, vertical = Spacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                title,
+                style = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Heading),
+            )
+            Footnote(hint)
+        }
+        ToggleSwitch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+        )
+    }
+}
+
+@Composable
 private fun InfoSummaryBlock(
     moduleActive: Boolean,
+    frameworkInfo: String?,
     sims: List<SimInfo>,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -780,7 +807,7 @@ private fun InfoSummaryBlock(
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            ModuleStatusBanner(active = moduleActive)
+            ModuleStatusBanner(active = moduleActive, frameworkInfo = frameworkInfo)
         }
         if (sims.isNotEmpty()) {
             Row(
@@ -859,7 +886,7 @@ private fun MiniSimTile(sim: SimInfo, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ModuleStatusBanner(active: Boolean) {
+private fun ModuleStatusBanner(active: Boolean, frameworkInfo: String?) {
     if (active) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -872,7 +899,8 @@ private fun ModuleStatusBanner(active: Boolean) {
                 modifier = Modifier.size(18.dp),
             )
             Text(
-                stringResource(R.string.lsposed_active),
+                frameworkInfo?.let { stringResource(R.string.lsposed_active_with_info, it) }
+                    ?: stringResource(R.string.lsposed_active),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -908,7 +936,7 @@ private fun SimCard(
     sim: SimInfo,
     regions: List<RegionConfig>,
     busy: Boolean,
-    onOverride: (iso: String, name: String) -> Unit,
+    onOverride: (iso: String, name: String, mcc: String?, mnc: String?) -> Unit,
     onRestore: () -> Unit,
 ) {
     var selectedIso by rememberSaveable { mutableStateOf<String?>(null) }
@@ -916,6 +944,12 @@ private fun SimCard(
     val selected = regions.firstOrNull { it.iso == selectedIso }
     var carrierName by rememberSaveable(selectedIso) {
         mutableStateOf(selected?.enabledCarriers?.firstOrNull().orEmpty())
+    }
+    var customMcc by rememberSaveable(selectedIso) {
+        mutableStateOf(selectedIso?.let { MccUtil.mccForCountry(it) }.orEmpty())
+    }
+    var customMnc by rememberSaveable(selectedIso, carrierName) {
+        mutableStateOf(selectedIso?.let { MccUtil.mncForCarrier(it, carrierName) }.orEmpty())
     }
 
     GroupCard(modifier = Modifier.fillMaxWidth(), accent = sim.overridden) {
@@ -929,6 +963,13 @@ private fun SimCard(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 Text(stringResource(R.string.slot_label, sim.slot), style = MaterialTheme.typography.titleLarge)
+                if (sim.virtual) {
+                    Badge(
+                        stringResource(R.string.badge_virtual_sim),
+                        container = MaterialTheme.colorScheme.secondaryContainer,
+                        content = MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
+                }
                 if (sim.isDefaultSub) {
                     Badge(
                         stringResource(R.string.badge_default_sub),
@@ -1010,6 +1051,16 @@ private fun SimCard(
                     enabled = !busy && selected != null,
                     onSelect = { carrierName = it },
                 )
+                if (selected != null) {
+                    RowDivider()
+                    MccMncInputRow(
+                        mcc = customMcc,
+                        mnc = customMnc,
+                        enabled = !busy,
+                        onMccChange = { v -> customMcc = v.filter(Char::isDigit).take(3) },
+                        onMncChange = { v -> customMnc = v.filter(Char::isDigit).take(3) },
+                    )
+                }
             }
 
             Row(
@@ -1025,7 +1076,16 @@ private fun SimCard(
                     // A region without carriers is overridden by ISO alone.
                     enabled = !busy && selected != null &&
                         (carrierName.isNotBlank() || selected.enabledCarriers.isEmpty()),
-                    onClick = { selected?.let { onOverride(it.iso, carrierName) } },
+                    onClick = {
+                        selected?.let {
+                            onOverride(
+                                it.iso,
+                                carrierName,
+                                customMcc.takeIf { c -> c.length == 3 },
+                                customMnc.takeIf { c -> c.length in 2..3 },
+                            )
+                        }
+                    },
                 ) {
                     Text(
                         selected?.let { stringResource(R.string.action_override_to, it.iso) }
@@ -1034,6 +1094,72 @@ private fun SimCard(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun MccMncInputRow(
+    mcc: String,
+    mnc: String,
+    enabled: Boolean,
+    onMccChange: (String) -> Unit,
+    onMncChange: (String) -> Unit,
+) {
+    val alpha = if (enabled) 1f else 0.38f
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .padding(horizontal = Spacing.lg),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
+        Text(
+            stringResource(R.string.field_mcc_mnc),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
+            maxLines = 1,
+        )
+        Spacer(Modifier.weight(1f))
+        BasicTextField(
+            value = mcc,
+            onValueChange = onMccChange,
+            enabled = enabled,
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            textStyle = RoamerCode.copy(
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
+                textAlign = TextAlign.Center,
+            ),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            modifier = Modifier
+                .width(56.dp)
+                .clip(MaterialTheme.shapes.small)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .padding(horizontal = Spacing.xs, vertical = Spacing.xs),
+        )
+        Text(
+            "/",
+            style = RoamerCode,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        BasicTextField(
+            value = mnc,
+            onValueChange = onMncChange,
+            enabled = enabled,
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            textStyle = RoamerCode.copy(
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
+                textAlign = TextAlign.Center,
+            ),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            modifier = Modifier
+                .width(56.dp)
+                .clip(MaterialTheme.shapes.small)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .padding(horizontal = Spacing.xs, vertical = Spacing.xs),
+        )
     }
 }
 

@@ -35,14 +35,21 @@
 
     <!-- ===== LSPosed 状态横幅 ===== -->
     <string name="lsposed_active">LSPosed 模块已激活</string>
-    <string name="lsposed_inactive">LSPosed 模块未激活,请在 LSPosed 中启用 Roamer 并勾选目标应用</string>
+    <string name="lsposed_active_with_info">模块已激活 · %1$s</string>
+    <string name="lsposed_inactive">LSPosed 模块未激活,请在支持 API 101/102 的 LSPosed 中启用 Roamer 并勾选目标应用</string>
 
     <!-- ===== 伪装选项 ===== -->
     <string name="spoof_mcc_mnc">伪装 MCC / MNC</string>
-    <string name="spoof_mcc_mnc_hint">覆写 getSimOperator 与 SubscriptionInfo 中的 MCC/MNC 以匹配所选地区与运营商。</string>
+    <string name="spoof_mcc_mnc_hint">覆写 getSimOperator、SubscriptionInfo 与 Resources Configuration 中的 MCC/MNC。</string>
     <string name="spoof_network">伪装在网信息</string>
-    <string name="spoof_network_hint">同时覆写 getNetworkCountryIso、getNetworkOperator 与 getNetworkOperatorName。</string>
-    <string name="spoof_scope_hint">仅对在 LSPosed 作用域中勾选的目标应用生效,修改配置后建议重启目标应用。</string>
+    <string name="spoof_network_hint">同时覆写 getNetworkCountryIso、getNetworkOperator、getNetworkOperatorName 及漫游状态。</string>
+    <string name="spoof_timezone">同步时区</string>
+    <string name="spoof_timezone_hint">将作用域内应用的 TimeZone.getDefault() 同步为伪装国家的主时区。</string>
+    <string name="spoof_hide_cell_info">隐藏基站信息</string>
+    <string name="spoof_hide_cell_info_hint">拦截 getAllCellInfo() 返回空列表,防止通过基站反查真实 MCC/MNC。</string>
+    <string name="spoof_verbose_log">详细 Hook 日志</string>
+    <string name="spoof_verbose_log_hint">将命中的伪装调用输出到 LSPosed 日志,便于排查问题。</string>
+    <string name="spoof_scope_hint">配置通过 libxposed RemotePreferences 实时同步至作用域内应用,若目标应用已缓存旧值请重启它。</string>
 
     <!-- ===== SIM 卡片 ===== -->
     <string name="slot_label">卡槽 %1$d</string>
@@ -50,10 +57,12 @@
     <string name="value_current">当前值</string>
     <string name="field_country">国家/地区</string>
     <string name="field_carrier">运营商名</string>
+    <string name="field_mcc_mnc">MCC / MNC</string>
     <string name="field_select">选择</string>
     <string name="badge_overridden">已覆写</string>
     <string name="cd_overridden">已覆写</string>
     <string name="badge_default_sub">主卡槽</string>
+    <string name="badge_virtual_sim">虚拟卡</string>
     <string name="action_restore">还原</string>
     <string name="action_override">覆写</string>
     <string name="action_override_to">覆写→%1$s</string>

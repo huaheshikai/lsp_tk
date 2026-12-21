@@ -1,3 +1,6 @@
-# Keep the Xposed entry point and self-activation probe intact if R8 minification is enabled.
--keep class com.eigenlux.roamer.xposed.RoamerHookEntry { *; }
--keep class com.eigenlux.roamer.xposed.ModuleStatus { *; }
+# Keep libxposed API 102 module entry points and metadata intact if R8 minification is enabled.
+-dontwarn io.github.libxposed.annotation.**
+-adaptresourcefilecontents META-INF/xposed/java_init.list
+-keep,allowoptimization,allowobfuscation public class * extends io.github.libxposed.api.XposedModule {
+    public <init>();
+}

@@ -2,209 +2,230 @@ package com.eigenlux.roamer.xposed
 
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.SharedPreferences
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.LocaleList
 import android.telephony.SubscriptionInfo
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
+import android.util.Log
 import com.eigenlux.roamer.BuildConfig
+import com.eigenlux.roamer.core.MccUtil
 import com.eigenlux.roamer.data.SimSpoofEntry
 import com.eigenlux.roamer.data.SpoofConfigStore
 import com.eigenlux.roamer.data.SpoofState
 import com.eigenlux.roamer.data.SpoofStateCodec
-import de.robv.android.xposed.IXposedHookLoadPackage
-import de.robv.android.xposed.XC_MethodHook
-import de.robv.android.xposed.XC_MethodReplacement
-import de.robv.android.xposed.XSharedPreferences
-import de.robv.android.xposed.XposedBridge
-import de.robv.android.xposed.XposedHelpers
-import de.robv.android.xposed.callbacks.XC_LoadPackage
+import io.github.libxposed.api.XposedInterface
+import io.github.libxposed.api.XposedModule
+import io.github.libxposed.api.XposedModuleInterface.PackageReadyParam
+import java.lang.reflect.Field
+import java.lang.reflect.Modifier
 import java.util.Locale
+import java.util.TimeZone
 
 /**
- * Main LSPosed entry point.
+ * libxposed API 102 module entry point.
  *
- * - Inside Roamer's own process: activates [ModuleStatus] without spoofing telephony, so Roamer
- *   always sees the real hardware SIM state.
- * - Inside scoped target apps: spoofs TelephonyManager, SubscriptionInfo, SystemProperties, and
- *   (when enrolled) per-app Locale according to [SpoofConfigStore].
+ * Reads configuration in real time from framework-managed RemotePreferences and installs
+ * protective interceptor hooks for TelephonyManager, SubscriptionInfo, SystemProperties,
+ * Configuration (MCC/MNC + Locale), and TimeZone inside scoped target apps.
  */
-class RoamerHookEntry : IXposedHookLoadPackage {
+class RoamerHookEntry : XposedModule() {
+
+    private companion object {
+        const val TAG = "RoamerHook"
+    }
 
     @Volatile
     private var cachedState: SpoofState = SpoofState()
 
-    @Volatile
-    private var prefsLoaded = false
+    private var remotePrefs: SharedPreferences? = null
 
-    private var prefs: XSharedPreferences? = null
+    private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
+        if (key == null || key == SpoofConfigStore.KEY_STATE_JSON) {
+            cachedState = SpoofStateCodec.decode(prefs.getString(SpoofConfigStore.KEY_STATE_JSON, null))
+        }
+    }
 
-    override fun handleLoadPackage(lpparam: XC_LoadPackage.LoadPackageParam) {
-        if (lpparam.packageName == BuildConfig.APPLICATION_ID) {
-            hookSelf(lpparam.classLoader)
+    private val subIdField: Field? by lazy {
+        runCatching {
+            TelephonyManager::class.java.getDeclaredField("mSubId").apply { isAccessible = true }
+        }.getOrNull()
+    }
+
+    override fun onPackageReady(param: PackageReadyParam) {
+        if (param.packageName == BuildConfig.APPLICATION_ID) {
             return
         }
 
-        val xPrefs = XSharedPreferences(BuildConfig.APPLICATION_ID, SpoofConfigStore.PREFS_NAME)
-        prefs = xPrefs
-        reloadState(force = true)
+        val prefs = runCatching { getRemotePreferences(SpoofConfigStore.PREFS_NAME) }.getOrNull()
+        if (prefs != null) {
+            remotePrefs = prefs
+            cachedState = SpoofStateCodec.decode(prefs.getString(SpoofConfigStore.KEY_STATE_JSON, null))
+            runCatching { prefs.registerOnSharedPreferenceChangeListener(prefListener) }
+        }
 
-        hookTelephonyManager(lpparam.classLoader)
-        hookSubscriptionInfo(lpparam.classLoader)
-        hookSystemProperties(lpparam.classLoader)
-        hookAppLocale(lpparam.packageName)
+        val cl = param.classLoader
+        hookTelephonyManager(cl, param.packageName)
+        hookSubscriptionInfo(cl, param.packageName)
+        hookSystemProperties(cl, param.packageName)
+        hookConfigurationAndLocale(param.packageName)
+        hookTimeZone(param.packageName)
     }
 
-    private fun hookSelf(classLoader: ClassLoader) {
-        runCatching {
-            XposedHelpers.findAndHookMethod(
-                ModuleStatus::class.java.name,
-                classLoader,
-                "isActive",
-                XC_MethodReplacement.returnConstant(true),
-            )
-            XposedHelpers.findAndHookMethod(
-                ModuleStatus::class.java.name,
-                classLoader,
-                "xposedVersion",
-                XC_MethodReplacement.returnConstant(XposedBridge.getXposedVersion()),
-            )
-        }.onFailure { XposedBridge.log("Roamer: hookSelf failed: $it") }
+    private fun currentState(): SpoofState = cachedState
+
+    private fun verbose(state: SpoofState, pkg: String, msg: String) {
+        if (state.verboseLog) {
+            runCatching { log(Log.INFO, TAG, "[$pkg] $msg") }
+        }
     }
 
-    private fun currentState(): SpoofState {
-        reloadState(force = false)
-        return cachedState
-    }
-
-    private fun reloadState(force: Boolean) {
-        val p = prefs ?: return
-        if (!prefsLoaded || force || p.hasFileChanged()) {
+    private fun hookAll(
+        clazz: Class<*>,
+        methodName: String,
+        interceptor: XposedInterface.Hooker,
+    ) {
+        for (m in clazz.declaredMethods) {
+            if (m.name != methodName) continue
+            if (Modifier.isAbstract(m.modifiers)) continue
             runCatching {
-                p.reload()
-                cachedState = SpoofStateCodec.decode(p.getString(SpoofConfigStore.KEY_STATE_JSON, null))
-                prefsLoaded = true
+                hook(m)
+                    .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
+                    .intercept(interceptor)
             }
         }
     }
 
     private fun resolveForTelephony(
         state: SpoofState,
-        param: XC_MethodHook.MethodHookParam,
+        chain: XposedInterface.Chain,
         argIsSlot: Boolean = false,
     ): SimSpoofEntry? {
         if (state.entries.isEmpty()) return null
-        val firstInt = param.args.firstOrNull() as? Int
+        val args = chain.args
+        val firstInt = args.firstOrNull() as? Int
         if (firstInt != null && firstInt >= 0) {
-            return if (argIsSlot) {
-                state.resolve(slotIndex = firstInt)
-            } else {
-                state.resolve(subId = firstInt)
-            }
+            return if (argIsSlot) state.resolve(slotIndex = firstInt)
+            else state.resolve(subId = firstInt)
         }
-        val instanceSubId = param.thisObject?.let { obj ->
-            runCatching { XposedHelpers.getIntField(obj, "mSubId") }
-                .getOrDefault(SubscriptionManager.INVALID_SUBSCRIPTION_ID)
+        val instanceSubId = chain.thisObject?.let { obj ->
+            runCatching { subIdField?.getInt(obj) }
+                .getOrNull()
         }?.takeIf { it >= 0 && it != SubscriptionManager.INVALID_SUBSCRIPTION_ID }
         return state.resolve(subId = instanceSubId)
     }
 
-    private fun hookTelephonyManager(classLoader: ClassLoader) {
+    private fun hookTelephonyManager(classLoader: ClassLoader, pkg: String) {
         val tmClass = runCatching {
-            XposedHelpers.findClass(TelephonyManager::class.java.name, classLoader)
+            classLoader.loadClass(TelephonyManager::class.java.name)
         }.getOrNull() ?: return
 
-        fun hookMethod(name: String, argIsSlot: Boolean = false, valueOf: (SpoofState, SimSpoofEntry) -> Any?) {
-            runCatching {
-                XposedBridge.hookAllMethods(
-                    tmClass,
-                    name,
-                    object : XC_MethodHook() {
-                        override fun afterHookedMethod(param: MethodHookParam) {
-                            val state = currentState()
-                            val entry = resolveForTelephony(state, param, argIsSlot) ?: return
-                            valueOf(state, entry)?.let { param.result = it }
-                        }
-                    },
-                )
+        fun interceptTelephony(
+            methodName: String,
+            argIsSlot: Boolean = false,
+            valueOf: (SpoofState, SimSpoofEntry) -> Any?,
+        ) {
+            hookAll(tmClass, methodName) { chain ->
+                val state = currentState()
+                val entry = resolveForTelephony(state, chain, argIsSlot)
+                val replacement = entry?.let { valueOf(state, it) }
+                if (replacement != null) {
+                    verbose(state, pkg, "TM.$methodName -> $replacement")
+                    replacement
+                } else {
+                    chain.proceed()
+                }
             }
         }
 
         // SIM country ISO
-        hookMethod("getSimCountryIso") { _, e -> e.iso }
-        hookMethod("getSimCountryIsoForPhone", argIsSlot = true) { _, e -> e.iso }
+        interceptTelephony("getSimCountryIso") { _, e -> e.iso }
+        interceptTelephony("getSimCountryIsoForPhone", argIsSlot = true) { _, e -> e.iso }
 
-        // SIM carrier display name
-        hookMethod("getSimOperatorName") { _, e -> e.carrier.takeIf { it.isNotBlank() } }
-        hookMethod("getSimOperatorNameForPhone", argIsSlot = true) { _, e -> e.carrier.takeIf { it.isNotBlank() } }
+        // SIM carrier display name & Android 9+ CarrierIdName
+        interceptTelephony("getSimOperatorName") { _, e -> e.carrier.takeIf { it.isNotBlank() } }
+        interceptTelephony("getSimOperatorNameForPhone", argIsSlot = true) { _, e -> e.carrier.takeIf { it.isNotBlank() } }
+        interceptTelephony("getSimCarrierIdName") { _, e -> e.carrier.takeIf { it.isNotBlank() } }
 
         // SIM MCC/MNC
-        hookMethod("getSimOperator") { s, e -> e.mccMnc.takeIf { s.spoofMccMnc } }
-        hookMethod("getSimOperatorNumeric") { s, e -> e.mccMnc.takeIf { s.spoofMccMnc } }
-        hookMethod("getSimOperatorNumericForPhone", argIsSlot = true) { s, e -> e.mccMnc.takeIf { s.spoofMccMnc } }
+        interceptTelephony("getSimOperator") { s, e -> e.mccMnc.takeIf { s.spoofMccMnc } }
+        interceptTelephony("getSimOperatorNumeric") { s, e -> e.mccMnc.takeIf { s.spoofMccMnc } }
+        interceptTelephony("getSimOperatorNumericForPhone", argIsSlot = true) { s, e -> e.mccMnc.takeIf { s.spoofMccMnc } }
 
         // Network country ISO & operator info
-        hookMethod("getNetworkCountryIso", argIsSlot = true) { s, e -> e.iso.takeIf { s.spoofNetwork } }
-        hookMethod("getNetworkOperator") { s, e -> e.mccMnc.takeIf { s.spoofNetwork && s.spoofMccMnc } }
-        hookMethod("getNetworkOperatorName") { s, e ->
+        interceptTelephony("getNetworkCountryIso", argIsSlot = true) { s, e -> e.iso.takeIf { s.spoofNetwork } }
+        interceptTelephony("getNetworkOperator") { s, e -> e.mccMnc.takeIf { s.spoofNetwork && s.spoofMccMnc } }
+        interceptTelephony("getNetworkOperatorName") { s, e ->
             e.carrier.takeIf { s.spoofNetwork && it.isNotBlank() }
+        }
+
+        // Virtual SIM readiness & roaming consistency
+        interceptTelephony("getSimState", argIsSlot = true) { _, _ -> TelephonyManager.SIM_STATE_READY }
+        interceptTelephony("hasIccCard", argIsSlot = true) { _, _ -> true }
+        interceptTelephony("isNetworkRoaming") { s, _ -> if (s.spoofNetwork) false else null }
+
+        // Optional cell tower info hiding
+        hookAll(tmClass, "getAllCellInfo") { chain ->
+            val state = currentState()
+            if (state.hideCellInfo && state.entries.isNotEmpty()) {
+                verbose(state, pkg, "TM.getAllCellInfo -> []")
+                emptyList<Any>()
+            } else {
+                chain.proceed()
+            }
         }
     }
 
-    private fun hookSubscriptionInfo(classLoader: ClassLoader) {
+    private fun hookSubscriptionInfo(classLoader: ClassLoader, pkg: String) {
         val subInfoClass = runCatching {
-            XposedHelpers.findClass(SubscriptionInfo::class.java.name, classLoader)
+            classLoader.loadClass(SubscriptionInfo::class.java.name)
         }.getOrNull() ?: return
 
         fun resolve(state: SpoofState, obj: Any?): SimSpoofEntry? {
-            if (state.entries.isEmpty() || obj == null) return null
-            val subId = runCatching { (obj as SubscriptionInfo).subscriptionId }.getOrNull()
-            val slot = runCatching { (obj as SubscriptionInfo).simSlotIndex }.getOrNull()
+            if (state.entries.isEmpty() || obj !is SubscriptionInfo) return null
+            val subId = runCatching { obj.subscriptionId }.getOrNull()
+            val slot = runCatching { obj.simSlotIndex }.getOrNull()
             return state.resolve(subId = subId, slotIndex = slot)
         }
 
-        fun hookSub(name: String, valueOf: (SpoofState, SimSpoofEntry) -> Any?) {
-            runCatching {
-                XposedBridge.hookAllMethods(
-                    subInfoClass,
-                    name,
-                    object : XC_MethodHook() {
-                        override fun afterHookedMethod(param: MethodHookParam) {
-                            val state = currentState()
-                            val entry = resolve(state, param.thisObject) ?: return
-                            valueOf(state, entry)?.let { param.result = it }
-                        }
-                    },
-                )
+        fun interceptSub(methodName: String, valueOf: (SpoofState, SimSpoofEntry) -> Any?) {
+            hookAll(subInfoClass, methodName) { chain ->
+                val state = currentState()
+                val entry = resolve(state, chain.thisObject)
+                val replacement = entry?.let { valueOf(state, it) }
+                if (replacement != null) {
+                    verbose(state, pkg, "SubInfo.$methodName -> $replacement")
+                    replacement
+                } else {
+                    chain.proceed()
+                }
             }
         }
 
-        hookSub("getCountryIso") { _, e -> e.iso }
-        hookSub("getCarrierName") { _, e -> e.carrier.takeIf { it.isNotBlank() } }
-        hookSub("getDisplayName") { _, e -> e.carrier.takeIf { it.isNotBlank() } }
-        hookSub("getMccString") { s, e -> e.mcc.takeIf { s.spoofMccMnc } }
-        hookSub("getMncString") { s, e -> e.mnc.takeIf { s.spoofMccMnc } }
-        hookSub("getMcc") { s, e -> e.mcc.toIntOrNull().takeIf { s.spoofMccMnc } }
-        hookSub("getMnc") { s, e -> e.mnc.toIntOrNull().takeIf { s.spoofMccMnc } }
+        interceptSub("getCountryIso") { _, e -> e.iso }
+        interceptSub("getCarrierName") { _, e -> e.carrier.takeIf { it.isNotBlank() } }
+        interceptSub("getDisplayName") { _, e -> e.carrier.takeIf { it.isNotBlank() } }
+        interceptSub("getMccString") { s, e -> e.mcc.takeIf { s.spoofMccMnc } }
+        interceptSub("getMncString") { s, e -> e.mnc.takeIf { s.spoofMccMnc } }
+        interceptSub("getMcc") { s, e -> e.mcc.toIntOrNull().takeIf { s.spoofMccMnc } }
+        interceptSub("getMnc") { s, e -> e.mnc.toIntOrNull().takeIf { s.spoofMccMnc } }
     }
 
-    private fun hookSystemProperties(classLoader: ClassLoader) {
+    private fun hookSystemProperties(classLoader: ClassLoader, pkg: String) {
         val propClass = runCatching {
-            XposedHelpers.findClass("android.os.SystemProperties", classLoader)
+            classLoader.loadClass("android.os.SystemProperties")
         }.getOrNull() ?: return
 
-        runCatching {
-            XposedBridge.hookAllMethods(
-                propClass,
-                "get",
-                object : XC_MethodHook() {
-                    override fun afterHookedMethod(param: MethodHookParam) {
-                        val key = param.args.firstOrNull() as? String ?: return
-                        if (!key.startsWith("gsm.")) return
-                        val state = currentState()
-                        if (state.entries.isEmpty()) return
-                        val ordered = state.entries.values.sortedBy { it.slotIndex }
-                        val primary = state.primaryEntry() ?: return
+        hookAll(propClass, "get") { chain ->
+            val key = chain.args.firstOrNull() as? String
+            if (key != null && key.startsWith("gsm.")) {
+                val state = currentState()
+                if (state.entries.isNotEmpty()) {
+                    val ordered = state.entries.values.sortedBy { it.slotIndex }
+                    val primary = state.primaryEntry()
+                    if (primary != null) {
                         val spoofed: String? = when (key) {
                             "gsm.sim.operator.iso-country" -> ordered.joinToString(",") { it.iso }
                             "gsm.sim.operator.alpha" -> ordered.joinToString(",") { it.carrier }
@@ -219,44 +240,79 @@ class RoamerHookEntry : IXposedHookLoadPackage {
                                 if (state.spoofNetwork && state.spoofMccMnc) primary.mccMnc else null
                             else -> null
                         }
-                        if (spoofed != null) param.result = spoofed
+                        if (spoofed != null) {
+                            verbose(state, pkg, "SysProp[$key] -> $spoofed")
+                            return@hookAll spoofed
+                        }
                     }
-                },
-            )
+                }
+            }
+            chain.proceed()
         }
     }
 
-    private fun hookAppLocale(packageName: String) {
-        val state = currentState()
-        if (!state.regionMasterOn || packageName !in state.enrolledApps || state.primaryLocale.isBlank()) {
-            return
+    private fun hookConfigurationAndLocale(pkg: String) {
+        val initial = currentState()
+        if (initial.regionMasterOn && pkg in initial.enrolledApps && initial.primaryLocale.isNotBlank()) {
+            val locale = Locale.forLanguageTag(initial.primaryLocale)
+            if (locale.language.isNotBlank()) runCatching { Locale.setDefault(locale) }
         }
-        val targetLocale = Locale.forLanguageTag(state.primaryLocale)
-        if (targetLocale.language.isBlank()) return
 
-        runCatching { Locale.setDefault(targetLocale) }
+        hookAll(ContextWrapper::class.java, "attachBaseContext") { chain ->
+            val base = chain.args.firstOrNull() as? Context ?: return@hookAll chain.proceed()
+            val state = currentState()
+            val primary = state.primaryEntry()
+            val applyMccMnc = state.spoofMccMnc && primary != null
+            val applyLocale = state.regionMasterOn && pkg in state.enrolledApps && state.primaryLocale.isNotBlank()
+            if (!applyMccMnc && !applyLocale) return@hookAll chain.proceed()
 
-        runCatching {
-            XposedHelpers.findAndHookMethod(
-                ContextWrapper::class.java,
-                "attachBaseContext",
-                Context::class.java,
-                object : XC_MethodHook() {
-                    override fun beforeHookedMethod(param: MethodHookParam) {
-                        val base = param.args.firstOrNull() as? Context ?: return
-                        val latest = currentState()
-                        if (!latest.regionMasterOn || packageName !in latest.enrolledApps || latest.primaryLocale.isBlank()) {
-                            return
-                        }
-                        val locale = Locale.forLanguageTag(latest.primaryLocale)
-                        if (locale.language.isBlank()) return
-                        Locale.setDefault(locale)
-                        val config = Configuration(base.resources.configuration)
-                        config.setLocales(LocaleList(locale))
-                        param.args[0] = base.createConfigurationContext(config)
-                    }
-                },
-            )
+            val config = Configuration(base.resources.configuration)
+            if (applyMccMnc && primary != null) {
+                applyMccMncToConfig(config, primary)
+            }
+            if (applyLocale) {
+                val locale = Locale.forLanguageTag(state.primaryLocale)
+                if (locale.language.isNotBlank()) {
+                    Locale.setDefault(locale)
+                    config.setLocales(LocaleList(locale))
+                }
+            }
+            val wrapped = base.createConfigurationContext(config)
+            chain.proceed(arrayOf(wrapped))
         }
+
+        hookAll(Resources::class.java, "getConfiguration") { chain ->
+            val cfg = chain.proceed() as? Configuration ?: return@hookAll null
+            val state = currentState()
+            val primary = state.primaryEntry()
+            if (state.spoofMccMnc && primary != null) {
+                applyMccMncToConfig(cfg, primary)
+            }
+            cfg
+        }
+    }
+
+    private fun applyMccMncToConfig(config: Configuration, entry: SimSpoofEntry) {
+        entry.mcc.toIntOrNull()?.takeIf { it > 0 }?.let { config.mcc = it }
+        entry.mnc.toIntOrNull()?.let { mnc ->
+            config.mnc = if (mnc == 0) Configuration.MNC_ZERO else mnc
+        }
+    }
+
+    private fun hookTimeZone(pkg: String) {
+        val interceptor = XposedInterface.Hooker { chain ->
+            val state = currentState()
+            if (state.spoofTimeZone) {
+                val primary = state.primaryEntry()
+                val tzId = primary?.let { MccUtil.timeZoneForCountry(it.iso) }
+                if (tzId != null) {
+                    verbose(state, pkg, "TimeZone -> $tzId")
+                    return@Hooker TimeZone.getTimeZone(tzId)
+                }
+            }
+            chain.proceed()
+        }
+        hookAll(TimeZone::class.java, "getDefault", interceptor)
+        hookAll(TimeZone::class.java, "getDefaultRef", interceptor)
     }
 }
