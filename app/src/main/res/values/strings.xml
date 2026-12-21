@@ -1,7 +1,7 @@
 <resources>
     <!-- 品牌名:各语言一致。 -->
     <string name="app_name">Roamer</string>
-    <string name="xposed_description">基于 libxposed API 102：SIM/地区/MCC-MNC/时区全量伪装 + 融合 TiktokPatchXposed 完整增强功能（全中文界面）。</string>
+    <string name="xposed_description">基于 libxposed API 102 的 TikTok 专属增强模块：地区伪装、去广告、无水印下载、评论翻译、自动滚动、幽灵模式与直播录制（全中文界面）。</string>
 
     <!-- ===== 顶栏 / 分区 ===== -->
     <string name="cd_refresh_all">刷新全部信息</string>
@@ -10,8 +10,10 @@
     <string name="section_quick_switch">快速切换</string>
     <string name="section_tiktok_patch">TikTok 增强补丁</string>
     <string name="tiktok_patch_open">打开 TikTok 增强设置</string>
-    <string name="tiktok_patch_hint">去广告、无水印下载、评论翻译、自动滚动、幽灵模式、直播录制与自定义主题（全中文界面）。</string>
+    <string name="tiktok_patch_hint">内置地区伪装（含 TikTok 请求参数与推荐流地区）、去广告、无水印下载、评论翻译、自动滚动、幽灵模式、直播录制与自定义主题。</string>
+    <string name="tiktok_usage_hint">所有地区伪装与功能开关均统一在 TikTok 内的增强设置中配置，避免重复 Hook 冲突。也可直接在 TikTok「个人主页 → 右上角菜单 → 模块设置」进入。</string>
     <string name="tiktok_not_installed">未检测到已安装的 TikTok。</string>
+    <string name="section_environment">运行环境</string>
     <string name="section_sim_details">SIM 详情</string>
     <string name="section_spoof_options">伪装选项</string>
     <string name="section_region_override">区域覆写</string>

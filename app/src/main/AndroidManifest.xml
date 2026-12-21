@@ -1,14 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-
-    <!-- Required to enumerate active SIMs (SubscriptionManager); requested dynamically at runtime -->
-    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
-
-    <!-- List installed apps in the "selected apps" picker so the user can pick which apps'
-         locale follows the primary SIM inside the LSPosed hook. -->
-    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
-        tools:ignore="QueryAllPackagesPermission" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <queries>
         <package android:name="com.zhiliaoapp.musically" />
