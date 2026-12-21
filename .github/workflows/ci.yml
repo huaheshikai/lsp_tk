@@ -33,7 +33,7 @@ jobs:
           packages: platform-tools
 
       - name: Install SDK packages
-        run: sdkmanager "platform-tools" "platforms;android-37" "build-tools;36.0.0"
+        run: sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;36.0.0"
 
       - name: Set up Gradle (with cache)
         uses: gradle/actions/setup-gradle@v4

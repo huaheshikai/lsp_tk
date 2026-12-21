@@ -31,7 +31,7 @@ jobs:
       # Toolchain is new (compileSdk 36.1 / AGP 9.2.1); install the platform explicitly.
       # If the log reports a missing/rejected package, run `sdkmanager --list` and adjust the versions.
       - name: Install SDK packages
-        run: sdkmanager "platform-tools" "platforms;android-37" "build-tools;36.0.0"
+        run: sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;36.0.0"
 
       - name: Set up Gradle (with cache)
         uses: gradle/actions/setup-gradle@v4
