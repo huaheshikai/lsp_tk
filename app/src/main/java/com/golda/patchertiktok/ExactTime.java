@@ -158,7 +158,8 @@ final class ExactTime {
             List<String> calls = Discovery.invokedBy(vm.getName(), method.getName());
             if (!calls.contains(AWEME + "#getCreateTime")) continue;
             Method scheduled = null;
-            Constructor<?> state = null;
+            Constructor<?> exactState = null;
+            Constructor<?> fallbackState = null;
             for (String call : calls) {
                 if (call.endsWith("#isScheduleVideo")) {
                     Class<?> type = Hooks.findClass(call.substring(0, call.indexOf('#')), loader);
@@ -176,28 +177,41 @@ final class ExactTime {
                     if (type == null || !method.getReturnType().isAssignableFrom(type)) continue;
                     for (Constructor<?> ctor : Reflect.constructors(type)) {
                         Class<?>[] args = ctor.getParameterTypes();
-                        if (args.length != 5 || args[0] != String.class || args[1] != int.class
-                                || args[2] != int.class || !"kotlin.Pair".equals(args[3].getName())
-                                || args[4] != String.class) continue;
-                        if (state != null && !state.equals(ctor)) return 0;
-                        state = ctor;
+                        if (args.length == 5 && args[0] == String.class && args[1] == int.class
+                                && args[2] == int.class && "kotlin.Pair".equals(args[3].getName())
+                                && args[4] == String.class) {
+                            if (exactState != null && !exactState.equals(ctor)) return 0;
+                            exactState = ctor;
+                        } else if (args.length >= 4 && !isSyntheticDefaultCtor(args) && countStrings(args) >= 2) {
+                            if (fallbackState == null || args.length > fallbackState.getParameterTypes().length) {
+                                fallbackState = ctor;
+                            }
+                        }
                     }
                 }
             }
-            if (scheduled == null || state == null) continue;
+            Constructor<?> state = exactState != null ? exactState : fallbackState;
+            if (scheduled == null || state == null) {
+                RuntimeLog.log("exact time: inline probe scheduled=" + (scheduled != null)
+                        + " state=" + (state != null) + " calls=" + calls.size());
+                continue;
+            }
+            final boolean fixedIndex = exactState != null;
             ThreadLocal<FeedDate.Bind> binding = new ThreadLocal<>();
             if (!Hooks.tryHook(state, new Hooks.Hook() {
                 @Override protected void before(Hooks.Call call) {
                     FeedDate.Bind bind = binding.get();
                     Object post = bind == null ? null : bind.datedPost();
-                    if (post == null || !(call.args[4] instanceof String)) return;
-                    String original = (String) call.args[4];
+                    if (post == null) return;
+                    int targetIdx = fixedIndex ? 4 : findDateArgIndex(call.args);
+                    if (targetIdx < 0 || targetIdx >= call.args.length || !(call.args[targetIdx] instanceof String)) return;
+                    String original = (String) call.args[targetIdx];
                     if (FeedDate.prefix(original) == null) return;
                     long time = Prefs.on(Prefs.EXACT_TIME)
                             ? FeedDate.millis(Reflect.call(post, "getCreateTime"), System.currentTimeMillis()) : 0;
                     String flag = Prefs.on(Prefs.AUTHOR_REGION) ? RegionFlag.of(AuthorRegion.region(post)) : null;
                     if (time > 0 || flag != null) {
-                        call.args[4] = FeedDate.label(original, time > 0 ? format(time) : null, flag);
+                        call.args[targetIdx] = FeedDate.label(original, time > 0 ? format(time) : null, flag);
                     }
                 }
             })) return 0;
@@ -226,6 +240,27 @@ final class ExactTime {
             return 3;
         }
         return 0;
+    }
+
+    private static boolean isSyntheticDefaultCtor(Class<?>[] args) {
+        return args.length > 0 && "kotlin.jvm.internal.DefaultConstructorMarker".equals(args[args.length - 1].getName());
+    }
+
+    private static int countStrings(Class<?>[] args) {
+        int count = 0;
+        for (Class<?> arg : args) {
+            if (arg == String.class) count++;
+        }
+        return count;
+    }
+
+    private static int findDateArgIndex(Object[] args) {
+        for (int i = args.length - 1; i >= 0; i--) {
+            if (args[i] instanceof String && FeedDate.prefix((String) args[i]) != null) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private static final ThreadLocal<PostTime> FORMATS = ThreadLocal.withInitial(PostTime::new);
