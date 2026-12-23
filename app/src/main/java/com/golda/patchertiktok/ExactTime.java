@@ -157,6 +157,7 @@ final class ExactTime {
             if (!method.getName().equals("paramSync2StateAccept") || params.length != 2 || params[1] != item) continue;
             List<String> calls = Discovery.invokedBy(vm.getName(), method.getName());
             if (!calls.contains(AWEME + "#getCreateTime")) continue;
+            Class<?> awemeClass = Hooks.findClass(AWEME, loader);
             Method scheduled = null;
             Constructor<?> exactState = null;
             Constructor<?> fallbackState = null;
@@ -164,13 +165,30 @@ final class ExactTime {
                 if (call.endsWith("#isScheduleVideo")) {
                     Class<?> type = Hooks.findClass(call.substring(0, call.indexOf('#')), loader);
                     if (type == null) continue;
-                    for (Method candidate : Reflect.methods(type)) {
-                        Class<?>[] args = candidate.getParameterTypes();
-                        if (!candidate.getName().equals("isScheduleVideo") || args.length != 1
-                                || !AWEME.equals(args[0].getName()) || candidate.getReturnType() != boolean.class
-                                || !Modifier.isStatic(candidate.getModifiers())) continue;
-                        if (scheduled != null && !scheduled.equals(candidate)) return 0;
-                        scheduled = candidate;
+                    // Use direct getDeclaredMethod first: AwemeExtKt contains methods referencing
+                    // unloaded dynamic-feature split classes, which makes getDeclaredMethods() throw
+                    // NoClassDefFoundError on TikTok 48.3.3+.
+                    Method direct = null;
+                    if (awemeClass != null) {
+                        try {
+                            Method m = type.getDeclaredMethod("isScheduleVideo", awemeClass);
+                            if (m.getReturnType() == boolean.class && Modifier.isStatic(m.getModifiers())) {
+                                direct = m;
+                            }
+                        } catch (Throwable ignored) { }
+                    }
+                    if (direct != null) {
+                        if (scheduled != null && !scheduled.equals(direct)) return 0;
+                        scheduled = direct;
+                    } else {
+                        for (Method candidate : Reflect.methods(type)) {
+                            Class<?>[] args = candidate.getParameterTypes();
+                            if (!candidate.getName().equals("isScheduleVideo") || args.length != 1
+                                    || !AWEME.equals(args[0].getName()) || candidate.getReturnType() != boolean.class
+                                    || !Modifier.isStatic(candidate.getModifiers())) continue;
+                            if (scheduled != null && !scheduled.equals(candidate)) return 0;
+                            scheduled = candidate;
+                        }
                     }
                 } else if (call.endsWith("#<init>")) {
                     Class<?> type = Hooks.findClass(call.substring(0, call.indexOf('#')), loader);
