@@ -25,8 +25,8 @@ import com.eigenlux.roamer.core.Prefs
 import com.eigenlux.roamer.core.Reflect
 import com.eigenlux.roamer.core.RuntimeLog
 import com.eigenlux.roamer.core.Safe
-import com.golda.patchertiktok.Fonts
-import com.golda.patchertiktok.Views
+import com.eigenlux.roamer.ui.Fonts
+import com.eigenlux.roamer.ui.Views
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 import java.lang.reflect.Proxy

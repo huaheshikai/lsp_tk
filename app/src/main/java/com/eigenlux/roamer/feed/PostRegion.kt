@@ -1,7 +1,7 @@
 package com.eigenlux.roamer.feed
 
 import com.eigenlux.roamer.core.Reflect
-import com.golda.patchertiktok.RegionFlag
+import com.eigenlux.roamer.ui.RegionFlag
 
 /** The post and its creator may have different regions. */
 object PostRegion {

@@ -26,9 +26,9 @@ import android.widget.TextView
 import com.eigenlux.roamer.core.I18n
 import com.eigenlux.roamer.core.I18n.S
 import com.eigenlux.roamer.core.Safe
-import com.golda.patchertiktok.Fonts
-import com.golda.patchertiktok.Glyph
-import com.golda.patchertiktok.Palette
+import com.eigenlux.roamer.ui.Fonts
+import com.eigenlux.roamer.ui.Glyph
+import com.eigenlux.roamer.ui.Palette
 import java.util.function.Consumer
 import kotlin.math.roundToInt
 

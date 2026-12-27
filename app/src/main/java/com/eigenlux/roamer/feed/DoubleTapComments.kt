@@ -9,7 +9,7 @@ import android.view.View
 import com.eigenlux.roamer.core.Discovery
 import com.eigenlux.roamer.core.Hooks
 import com.eigenlux.roamer.core.Reflect
-import com.golda.patchertiktok.Views
+import com.eigenlux.roamer.ui.Views
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 import java.util.Collections

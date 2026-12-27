@@ -1,6 +1,6 @@
 package com.eigenlux.roamer.feed
 
-import com.golda.patchertiktok.RegionFlag
+import com.eigenlux.roamer.ui.RegionFlag
 import java.util.Locale
 
 /**

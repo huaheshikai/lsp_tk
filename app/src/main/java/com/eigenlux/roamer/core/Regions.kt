@@ -1,6 +1,6 @@
 package com.eigenlux.roamer.core
 
-import com.golda.patchertiktok.LocalizedChoice
+import com.eigenlux.roamer.ui.LocalizedChoice
 import java.util.Collections
 import java.util.Locale
 

@@ -16,9 +16,9 @@ import com.eigenlux.roamer.core.Reflect
 import com.eigenlux.roamer.privacy.BioLinks
 import com.eigenlux.roamer.privacy.ExternalLinks
 import com.eigenlux.roamer.media.DownloadSheet
-import com.golda.patchertiktok.Glyph
-import com.golda.patchertiktok.RegionCard
-import com.golda.patchertiktok.Views
+import com.eigenlux.roamer.ui.Glyph
+import com.eigenlux.roamer.ui.RegionCard
+import com.eigenlux.roamer.ui.Views
 import java.lang.ref.WeakReference
 import java.util.ArrayDeque
 

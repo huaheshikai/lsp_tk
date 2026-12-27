@@ -24,11 +24,11 @@ import com.eigenlux.roamer.core.Reflect
 import com.eigenlux.roamer.core.RuntimeLog
 import com.eigenlux.roamer.core.Safe
 import com.eigenlux.roamer.media.DownloadModels
-import com.golda.patchertiktok.Glyph
-import com.golda.patchertiktok.Palette
-import com.golda.patchertiktok.Toggle
-import com.golda.patchertiktok.Touch
-import com.golda.patchertiktok.Views
+import com.eigenlux.roamer.ui.Glyph
+import com.eigenlux.roamer.ui.Palette
+import com.eigenlux.roamer.ui.Toggle
+import com.eigenlux.roamer.ui.Touch
+import com.eigenlux.roamer.ui.Views
 import java.lang.ref.WeakReference
 import java.lang.reflect.Method
 import java.util.ArrayDeque

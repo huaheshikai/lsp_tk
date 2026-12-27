@@ -8,10 +8,10 @@ import com.eigenlux.roamer.core.I18n
 import com.eigenlux.roamer.core.Prefs
 import com.eigenlux.roamer.core.Reflect
 import com.eigenlux.roamer.media.DownloadSheet
-import com.golda.patchertiktok.FlagDot
-import com.golda.patchertiktok.RegionCard
-import com.golda.patchertiktok.RegionFlag
-import com.golda.patchertiktok.Views
+import com.eigenlux.roamer.ui.FlagDot
+import com.eigenlux.roamer.ui.RegionCard
+import com.eigenlux.roamer.ui.RegionFlag
+import com.eigenlux.roamer.ui.Views
 import java.lang.ref.WeakReference
 import java.lang.reflect.Method
 import kotlin.math.roundToInt

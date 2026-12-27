@@ -8,6 +8,7 @@ import com.eigenlux.roamer.playback.*;
 import com.eigenlux.roamer.media.*;
 import com.eigenlux.roamer.chat.*;
 import com.eigenlux.roamer.ablab.*;
+import com.eigenlux.roamer.ui.*;
 import com.eigenlux.roamer.BuildConfig;
 import android.app.Application;
 import android.content.Context;

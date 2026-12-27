@@ -8,7 +8,7 @@ import com.eigenlux.roamer.core.I18n
 import com.eigenlux.roamer.core.Prefs
 import com.eigenlux.roamer.core.Reflect
 import com.eigenlux.roamer.core.RuntimeLog
-import com.golda.patchertiktok.RegionFlag
+import com.eigenlux.roamer.ui.RegionFlag
 import java.lang.reflect.Constructor
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier

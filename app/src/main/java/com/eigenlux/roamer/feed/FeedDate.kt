@@ -1,6 +1,6 @@
 package com.eigenlux.roamer.feed
 
-import com.golda.patchertiktok.RegionFlag
+import com.eigenlux.roamer.ui.RegionFlag
 
 /** The date and the view counter occupy the same slot on TikTok 48. */
 object FeedDate {

@@ -31,10 +31,10 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.eigenlux.roamer.core.I18n
 import com.eigenlux.roamer.core.Safe
-import com.golda.patchertiktok.Fonts
-import com.golda.patchertiktok.Glyph
-import com.golda.patchertiktok.HostIcons
-import com.golda.patchertiktok.Palette
+import com.eigenlux.roamer.ui.Fonts
+import com.eigenlux.roamer.ui.Glyph
+import com.eigenlux.roamer.ui.HostIcons
+import com.eigenlux.roamer.ui.Palette
 import kotlin.math.abs
 import kotlin.math.roundToInt
 

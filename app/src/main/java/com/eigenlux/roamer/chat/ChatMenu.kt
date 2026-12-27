@@ -21,9 +21,9 @@ import com.eigenlux.roamer.feed.TextActions
 import com.eigenlux.roamer.media.DownloadFormat
 import com.eigenlux.roamer.media.DownloadModels
 import com.eigenlux.roamer.media.DownloadsPlus
-import com.golda.patchertiktok.Glyph
-import com.golda.patchertiktok.HostIcons
-import com.golda.patchertiktok.Views
+import com.eigenlux.roamer.ui.Glyph
+import com.eigenlux.roamer.ui.HostIcons
+import com.eigenlux.roamer.ui.Views
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 import java.util.Collections

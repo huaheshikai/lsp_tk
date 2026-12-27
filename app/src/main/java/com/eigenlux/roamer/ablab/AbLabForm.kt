@@ -12,9 +12,9 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.eigenlux.roamer.core.Safe
-import com.golda.patchertiktok.Fonts
-import com.golda.patchertiktok.Palette
-import com.golda.patchertiktok.Toggle
+import com.eigenlux.roamer.ui.Fonts
+import com.eigenlux.roamer.ui.Palette
+import com.eigenlux.roamer.ui.Toggle
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject

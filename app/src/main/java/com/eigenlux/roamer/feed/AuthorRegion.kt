@@ -15,8 +15,8 @@ import com.eigenlux.roamer.core.Prefs
 import com.eigenlux.roamer.core.Reflect
 import com.eigenlux.roamer.core.RuntimeLog
 import com.eigenlux.roamer.core.Safe
-import com.golda.patchertiktok.RegionCard
-import com.golda.patchertiktok.RegionFlag
+import com.eigenlux.roamer.ui.RegionCard
+import com.eigenlux.roamer.ui.RegionFlag
 import java.lang.ref.WeakReference
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier

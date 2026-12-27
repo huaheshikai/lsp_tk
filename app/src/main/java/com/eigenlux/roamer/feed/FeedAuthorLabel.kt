@@ -9,8 +9,8 @@ import android.view.ViewGroup
 import android.widget.TextView
 import com.eigenlux.roamer.core.Hooks
 import com.eigenlux.roamer.core.Reflect
-import com.golda.patchertiktok.RegionCard
-import com.golda.patchertiktok.RegionFlag
+import com.eigenlux.roamer.ui.RegionCard
+import com.eigenlux.roamer.ui.RegionFlag
 import java.lang.ref.WeakReference
 
 /** Date-less feed layouts (#21). Only remove text that we marked ourselves. */

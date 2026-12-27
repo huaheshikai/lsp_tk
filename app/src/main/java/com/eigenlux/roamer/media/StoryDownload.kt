@@ -8,7 +8,7 @@ import com.eigenlux.roamer.core.Prefs
 import com.eigenlux.roamer.core.Reflect
 import com.eigenlux.roamer.core.RuntimeLog
 import com.eigenlux.roamer.core.Safe
-import com.golda.patchertiktok.Touch
+import com.eigenlux.roamer.ui.Touch
 import java.lang.reflect.Modifier
 
 /**

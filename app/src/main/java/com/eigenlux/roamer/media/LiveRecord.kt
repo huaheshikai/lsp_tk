@@ -34,7 +34,7 @@ import com.eigenlux.roamer.core.RuntimeLog
 import com.eigenlux.roamer.core.Safe
 import com.eigenlux.roamer.playback.LiveStreamCopy
 import com.eigenlux.roamer.playback.LiveStreams
-import com.golda.patchertiktok.Glyph
+import com.eigenlux.roamer.ui.Glyph
 import org.json.JSONObject
 import java.io.IOException
 import java.lang.ref.WeakReference
