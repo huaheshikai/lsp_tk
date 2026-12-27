@@ -20,8 +20,8 @@ import com.eigenlux.roamer.core.Prefs
 import com.eigenlux.roamer.core.Regions
 import com.eigenlux.roamer.core.RuntimeLog
 import com.eigenlux.roamer.core.Safe
+import com.eigenlux.roamer.core.FeedLanguages
 import com.eigenlux.roamer.feed.CommentTranslatePolicy
-import com.eigenlux.roamer.feed.FeedLanguages
 import com.eigenlux.roamer.feed.FilterRules
 import java.util.ArrayList
 import java.util.Collections

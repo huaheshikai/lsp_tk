@@ -10,8 +10,8 @@ import java.util.Locale
 class LocalizedChoice(
     @JvmField val iso: String,
     @JvmField val label: String,
-    english: String,
-    nativeName: String
+    english: String?,
+    nativeName: String?
 ) {
     private val match = SettingsSearch("", iso, label, english, nativeName)
 
