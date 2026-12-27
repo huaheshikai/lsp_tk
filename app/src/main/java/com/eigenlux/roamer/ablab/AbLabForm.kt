@@ -22,7 +22,6 @@ import org.json.JSONTokener
 import java.io.IOException
 import java.io.StringReader
 import kotlin.math.abs
-import kotlin.math.rint
 import kotlin.math.roundToInt
 
 /**
@@ -288,7 +287,7 @@ class AbLabForm private constructor(
         private fun isWhole(number: Number): Boolean {
             if (number is Int || number is Long) return true
             val d = number.toDouble()
-            return d == rint(d) && !d.isInfinite() && abs(d) < 9e15 && !number.toString().contains("E")
+            return d == Math.rint(d) && !d.isInfinite() && abs(d) < 9e15 && !number.toString().contains("E")
         }
 
         private fun plainNumber(number: Number): String {

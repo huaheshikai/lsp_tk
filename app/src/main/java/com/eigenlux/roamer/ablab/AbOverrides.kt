@@ -44,7 +44,7 @@ object AbOverrides {
         var hooks = 0
         val settings = Hooks.findClass(SETTINGS_MANAGER, loader)
         if (settings != null) hooks += hookGetters(settings, "", lab)
-        val ab = Discovery.firstClass(loader, AB_MANAGER_FINGERPRINT)
+        val ab = if (loader != null) Discovery.firstClass(loader, AB_MANAGER_FINGERPRINT) else null
         if (ab != null) hooks += hookGetters(ab, "", lab)
         var liveHooks = 0
         if (lab) {

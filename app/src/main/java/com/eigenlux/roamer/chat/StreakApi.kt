@@ -29,7 +29,7 @@ class StreakApi @Throws(ReflectiveOperationException::class) constructor(loader:
         for (name in arrayOf("streak", "convType", "convId", "userStreak", "activeStart", "activeBefore", "endAt")) {
             field(model, name)
         }
-        listMethod = listMethod(provider.javaClass) ?: throw NoSuchMethodException("Streak list method")
+        listMethod = Companion.listMethod(provider.javaClass) ?: throw NoSuchMethodException("Streak list method")
         listMethod.isAccessible = true
         val recordType = recordType(listMethod) ?: throw NoSuchFieldException("Streak record type")
         for (constant in recordType.enumConstants ?: emptyArray()) {

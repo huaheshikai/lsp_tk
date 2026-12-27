@@ -251,14 +251,14 @@ object AbLabCatalog {
      */
     @JvmStatic
     fun describe(key: String?, locale: Locale?): String {
-        if (key.isNullOrEmpty()) return ""
+        if (key == null || key.isEmpty()) return ""
         val ru = isRussian(locale)
         val curated = FEATURED[key]
         if (curated != null) return curated.text(ru)
 
         val lower = key.lowercase(Locale.ROOT)
         var category: String? = null
-        var rest = key
+        var rest: String = key
         for (p in PREFIXES) {
             if (lower.startsWith(p[0])) {
                 category = if (ru) p[2] else p[1]
@@ -266,7 +266,7 @@ object AbLabCatalog {
                 break
             }
         }
-        val readable = humanize(if (rest.isEmpty()) key else rest)
+        val readable = humanize(rest.ifEmpty { key })
         return if (category != null) "$category · $readable" else readable
     }
 

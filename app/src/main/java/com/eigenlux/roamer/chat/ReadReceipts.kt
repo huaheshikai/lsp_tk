@@ -81,7 +81,7 @@ object ReadReceipts {
         var hooks = 0
         for (hit in Discovery.methodsUsing(SENT)) {
             val split = hit.indexOf('#')
-            val owner = if (split > 0) Hooks.findClass(hit.substring(0, split), loader) else null ?: continue
+            val owner = (if (split > 0) Hooks.findClass(hit.substring(0, split), loader) else null) ?: continue
             if (owner == null) continue
             val name = hit.substring(split + 1)
             val answer = result(loader, owner, name) ?: continue
@@ -145,7 +145,7 @@ object ReadReceipts {
     }
 
     private fun installLegacy(loader: ClassLoader?, body: Class<*>): Int {
-        val owner = Discovery.firstClass(loader, LEGACY) ?: return 0
+        val owner = (if (loader != null) Discovery.firstClass(loader, LEGACY) else null) ?: return 0
         var hooks = 0
         for (method in Reflect.methods(owner)) {
             val p = method.parameterTypes

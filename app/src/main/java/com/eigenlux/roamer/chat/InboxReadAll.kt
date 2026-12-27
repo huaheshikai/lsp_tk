@@ -95,7 +95,7 @@ object InboxReadAll {
     private class Batch {
         var facade: Any? = null
         var bulk: Method? = null
-        var chats: List<*> = emptyList()
+        var chats: List<*> = emptyList<Any?>()
         var unread = 0
     }
 
