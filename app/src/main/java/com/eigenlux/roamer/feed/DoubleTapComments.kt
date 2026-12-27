@@ -88,49 +88,51 @@ class DoubleTapComments(
         const val DEBOUNCE_MS = 500L
 
         @JvmStatic
-        fun install(loader: ClassLoader): DoubleTapComments? = try {
-            val type = Hooks.findClass(COMPONENT, loader)
-            val ability = Hooks.findClass(ABILITY, loader)
-            val item = Hooks.findClass(ITEM, loader)
-            if (type == null || item == null || ability == null || !ability.isAssignableFrom(type)) {
-                null
-            } else {
-                var click: Method? = null
-                for (entry in Reflect.methods(ability)) {
-                    if (entry.returnType != Void.TYPE || entry.parameterCount != 1 ||
-                        entry.parameterTypes[0] != Int::class.javaPrimitiveType || Modifier.isStatic(entry.modifiers)
-                    ) {
-                        continue
-                    }
-                    val calls = Discovery.invokedBy(type.name, entry.name)
-                    if (!calls.contains("${item.name}#getAweme")) continue
-                    val found = clickMethod(type, calls) ?: continue
-                    if (click != null && click != found) return null
-                    click = found
-                }
-                if (click == null) {
+        fun install(loader: ClassLoader): DoubleTapComments? {
+            return try {
+                val type = Hooks.findClass(COMPONENT, loader)
+                val ability = Hooks.findClass(ABILITY, loader)
+                val item = Hooks.findClass(ITEM, loader)
+                if (type == null || item == null || ability == null || !ability.isAssignableFrom(type)) {
                     null
                 } else {
-                    val result = DoubleTapComments(item, click)
-                    val created = type.getDeclaredMethod("onViewCreated", View::class.java)
-                    if (Hooks.tryHook(created, object : Hooks.Hook() {
-                            override fun after(call: Hooks.Call) {
-                                if (!call.hasThrowable()) result.track(call.thisObject)
-                            }
-                        })
-                    ) {
-                        result
-                    } else {
+                    var click: Method? = null
+                    for (entry in Reflect.methods(ability)) {
+                        if (entry.returnType != Void.TYPE || entry.parameterCount != 1 ||
+                            entry.parameterTypes[0] != Int::class.javaPrimitiveType || Modifier.isStatic(entry.modifiers)
+                        ) {
+                            continue
+                        }
+                        val calls = Discovery.invokedBy(type.name, entry.name)
+                        if (!calls.contains("${item.name}#getAweme")) continue
+                        val found = clickMethod(type, calls) ?: continue
+                        if (click != null && click != found) return null
+                        click = found
+                    }
+                    if (click == null) {
                         null
+                    } else {
+                        val result = DoubleTapComments(item, click)
+                        val created = type.getDeclaredMethod("onViewCreated", View::class.java)
+                        if (Hooks.tryHook(created, object : Hooks.Hook() {
+                                override fun after(call: Hooks.Call) {
+                                    if (!call.hasThrowable()) result.track(call.thisObject)
+                                }
+                            })
+                        ) {
+                            result
+                        } else {
+                            null
+                        }
                     }
                 }
+            } catch (_: ReflectiveOperationException) {
+                null
+            } catch (_: LinkageError) {
+                null
+            } catch (_: RuntimeException) {
+                null
             }
-        } catch (_: ReflectiveOperationException) {
-            null
-        } catch (_: LinkageError) {
-            null
-        } catch (_: RuntimeException) {
-            null
         }
 
         @JvmStatic

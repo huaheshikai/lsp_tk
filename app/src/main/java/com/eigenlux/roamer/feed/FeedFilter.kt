@@ -64,7 +64,7 @@ object FeedFilter {
                 val list = call.args.firstOrNull() as? List<*> ?: return
                 val revision = Prefs.revision()
                 val forYou = recommended(obj)
-                val filtered = filter(list, forYou, true)
+                val filtered = filter(list, forYou, true) ?: return
                 call.args[0] = filtered
                 remember(obj, filtered, forYou, revision)
             }
@@ -77,7 +77,7 @@ object FeedFilter {
                 val revision = Prefs.revision()
                 val forYou = recommended(obj)
                 if (cached is Snapshot && cached.matches(items, forYou, revision)) return
-                val filtered = filter(items, forYou)
+                val filtered = filter(items, forYou) ?: return
                 if (filtered !== items) {
                     try {
                         Hooks.setField(obj, "items", filtered)
@@ -145,7 +145,7 @@ object FeedFilter {
                     Hooks.setExtra(list, RECOMMENDED, true)
                     val items = Reflect.get(list, "items") as? List<*> ?: return
                     val revision = Prefs.revision()
-                    val filtered = filter(items, true, true)
+                    val filtered = filter(items, true, true) ?: return
                     if (filtered !== items) {
                         try {
                             Hooks.setField(list, "items", filtered)

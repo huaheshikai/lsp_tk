@@ -176,7 +176,8 @@ object AuthorRegion {
                 }
             })
         }
-        for (method in Reflect.methods(component)) {
+        val comp = component ?: return
+        for (method in Reflect.methods(comp)) {
             if (method.returnType != Void.TYPE || Modifier.isStatic(method.modifiers)) continue
             Hooks.hook(method, object : Hooks.Hook() {
                 override fun after(call: Hooks.Call) {
