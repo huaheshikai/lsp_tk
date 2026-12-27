@@ -2,6 +2,7 @@ package com.golda.patchertiktok;
 
 
 import com.eigenlux.roamer.core.*;
+import com.eigenlux.roamer.privacy.*;
 import android.view.SurfaceView;
 import android.view.Window;
 import android.view.WindowManager;

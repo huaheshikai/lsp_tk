@@ -2,6 +2,7 @@ package com.golda.patchertiktok;
 
 
 import com.eigenlux.roamer.core.*;
+import com.eigenlux.roamer.privacy.*;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;
@@ -35,7 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Overrides are stored as "T:value" where T is one of Z (bool), I (int), J (long), F (float),
  * D (double), S (string) or O (JSON object). Non-main sources use a key prefix ("live:").
  */
-final class AbLab {
+public final class AbLab {
     static final String FILE = "tiktokpatchxposed_ab_lab";
     static final String LIVE_PREFIX = "live:";
     private static final String REGISTRY_FINGERPRINT = "long_press_speed_up_enable";
@@ -270,7 +271,7 @@ final class AbLab {
         return key == null ? null : SEEN.get(key);
     }
 
-    static int overrideCount() { return snapshot.size(); }
+    public static int overrideCount() { return snapshot.size(); }
 
     static int seenCount() { return SEEN.size(); }
 
@@ -297,7 +298,7 @@ final class AbLab {
         Prefs.notifyExternalChange();
     }
 
-    static void clearAll() {
+    public static void clearAll() {
         SharedPreferences prefs = store;
         if (prefs != null) prefs.edit().clear().apply();
         snapshot = Collections.emptyMap();
@@ -306,7 +307,7 @@ final class AbLab {
         Prefs.notifyExternalChange();
     }
 
-    static JSONObject exportOverrides() {
+    public static JSONObject exportOverrides() {
         JSONObject out = new JSONObject();
         for (Map.Entry<String, String> entry : new TreeMap<>(snapshot).entrySet()) {
             try {
@@ -332,7 +333,7 @@ final class AbLab {
         }
     }
 
-    static boolean validOverrides(JSONObject values) {
+    public static boolean validOverrides(JSONObject values) {
         if (values == null) return false;
         for (Iterator<String> it = values.keys(); it.hasNext();) {
             String key = it.next();
@@ -345,7 +346,7 @@ final class AbLab {
         return true;
     }
 
-    static boolean importOverrides(JSONObject json) {
+    public static boolean importOverrides(JSONObject json) {
         if (!validOverrides(json)) return false;
         SharedPreferences prefs = store;
         SharedPreferences.Editor editor = prefs != null ? prefs.edit().clear() : null;
@@ -386,7 +387,7 @@ final class AbLab {
     }
 
     /** Compact fingerprint included in Prefs.snapshot() so changing any flag triggers the Restart bar. */
-    static String snapshot() {
+    public static String snapshot() {
         Map<String, String> values = snapshot;
         if (values.isEmpty()) return "";
         StringBuilder out = new StringBuilder(heldBack() ? "paused" : "active");
@@ -399,7 +400,7 @@ final class AbLab {
     }
 
     /** Summary lines for BugReport so issues always show custom A/B overrides. */
-    static String reportText() {
+    public static String reportText() {
         if (!Prefs.on(Prefs.AB_LAB) && snapshot.isEmpty()) return "(off)";
         StringBuilder out = new StringBuilder();
         out.append("enabled=").append(Prefs.on(Prefs.AB_LAB))
@@ -440,7 +441,7 @@ final class AbLab {
     }
 
     /** A settings restart is not a crash, but must never clear an existing holdback. */
-    static void plannedRestart() {
+    public static void plannedRestart() {
         if (!heldBack()) saveHoldback(0, System.currentTimeMillis());
     }
 

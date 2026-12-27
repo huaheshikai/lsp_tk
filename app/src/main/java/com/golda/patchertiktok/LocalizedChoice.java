@@ -2,6 +2,7 @@ package com.golda.patchertiktok;
 
 
 import com.eigenlux.roamer.core.*;
+import com.eigenlux.roamer.privacy.*;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -11,11 +12,11 @@ import java.util.Locale;
 import java.util.Set;
 
 /** Names and search text are resolved once on a worker, never when a list row is rebound. */
-final class LocalizedChoice {
+public final class LocalizedChoice {
     final String iso, label;
     private final SettingsSearch match;
 
-    LocalizedChoice(String iso, String label, String english, String nativeName) {
+    public LocalizedChoice(String iso, String label, String english, String nativeName) {
         this.iso = iso;
         this.label = label;
         match = new SettingsSearch("", iso, label, english, nativeName);
@@ -40,7 +41,7 @@ final class LocalizedChoice {
         return sorted(result, locale);
     }
 
-    static List<LocalizedChoice> sorted(List<LocalizedChoice> result, Locale locale) {
+    public static List<LocalizedChoice> sorted(List<LocalizedChoice> result, Locale locale) {
         Collator collator = Collator.getInstance(locale);
         result.sort((a, b) -> collator.compare(a.label, b.label));
         return Collections.unmodifiableList(result);

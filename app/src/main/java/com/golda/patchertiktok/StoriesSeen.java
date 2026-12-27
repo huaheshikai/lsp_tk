@@ -2,6 +2,7 @@ package com.golda.patchertiktok;
 
 
 import com.eigenlux.roamer.core.*;
+import com.eigenlux.roamer.privacy.*;
 import android.content.Context;
 
 import java.io.BufferedInputStream;
@@ -26,7 +27,7 @@ import java.util.concurrent.Executors;
  * story colors the ring again. Only local objects change; nothing is sent. The newest 2 000 ids
  * are kept in a file, as longs.
  */
-final class StoriesSeen {
+public final class StoriesSeen {
     private static final String USER = "com.ss.android.ugc.aweme.profile.model.User";
     private static final String METADATA = "com.ss.android.ugc.aweme.profile.model.UserAllStoryMetadata";
     private static final String FILE = "tpx_stories_seen";
@@ -67,7 +68,7 @@ final class StoriesSeen {
     }
 
     /** Called with the id of a story whose view was just hidden. */
-    static void mark(String id) {
+    public static void mark(String id) {
         if (id == null) return;
         long value;
         try {

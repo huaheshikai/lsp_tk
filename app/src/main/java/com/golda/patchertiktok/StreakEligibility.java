@@ -2,6 +2,7 @@ package com.golda.patchertiktok;
 
 
 import com.eigenlux.roamer.core.*;
+import com.eigenlux.roamer.privacy.*;
 final class StreakEligibility {
     private static final long MILLIS_THRESHOLD = 10_000_000_000L;
 

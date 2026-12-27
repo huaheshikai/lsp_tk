@@ -2,6 +2,7 @@ package com.golda.patchertiktok;
 
 
 import com.eigenlux.roamer.core.*;
+import com.eigenlux.roamer.privacy.*;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
@@ -13,18 +14,18 @@ import java.util.function.Function;
  * The edge gesture and the release can call the very same float setter. Scope the change to
  * the synchronous start method. Never replace the player's shared speed or a later restoration.
  */
-final class HoldSpeed {
+public final class HoldSpeed {
     static final List<Integer> CHOICES = Collections.unmodifiableList(Arrays.asList(125, 150, 175, 0, 250, 300));
     private static final String EDGE = "com.ss.android.ugc.aweme.feed.longvideo.edgespeedup.EdgeSpeedupAssem";
     private static final String POST = "com.ss.android.ugc.aweme.feed.model.VideoItemParams#getAweme";
 
     private HoldSpeed() { }
 
-    static boolean valid(long value) {
+    public static boolean valid(long value) {
         return value == 0 || value == 125 || value == 150 || value == 175 || value == 250 || value == 300;
     }
 
-    static boolean enabled() {
+    public static boolean enabled() {
         long value = Prefs.number(Prefs.HOLD_SPEED);
         return Prefs.on(Prefs.EXTRA_GESTURES) && value != 0 && valid(value);
     }

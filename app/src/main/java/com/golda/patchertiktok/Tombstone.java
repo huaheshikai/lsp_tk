@@ -2,6 +2,7 @@ package com.golda.patchertiktok;
 
 
 import com.eigenlux.roamer.core.*;
+import com.eigenlux.roamer.privacy.*;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,14 +17,14 @@ import java.util.Locale;
  * point into (a dex file, a library); memory contents, logcat and open files are skipped: they may
  * hold user data.
  */
-final class Tombstone {
+public final class Tombstone {
     /** Frames of the crashing thread kept in the report. */
     static final int MAX_FRAMES = 40;
 
     private Tombstone() { }
 
     /** The readable summary, or null if the data is neither form. */
-    static String read(byte[] data, int length) {
+    public static String read(byte[] data, int length) {
         if (length <= 0) return null;
         String text = text(data, length);
         if (text != null) return text;
@@ -354,7 +355,7 @@ final class Tombstone {
 
     // ---- Android 11: text --------------------------------------------------------------------
 
-    static boolean isText(byte[] data, int length) {
+    public static boolean isText(byte[] data, int length) {
         String head = new String(data, 0, Math.min(length, 64), StandardCharsets.US_ASCII);
         return head.startsWith("*** ***") || head.startsWith("Build fingerprint");
     }

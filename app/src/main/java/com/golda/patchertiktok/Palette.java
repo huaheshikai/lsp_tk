@@ -2,6 +2,7 @@ package com.golda.patchertiktok;
 
 
 import com.eigenlux.roamer.core.*;
+import com.eigenlux.roamer.privacy.*;
 /**
  * Colors for the module's own surfaces. {@link #of} matches TikTok's settings screens, for the
  * pieces drawn inside TikTok's panels; {@link #settings} is the module's own monochrome look

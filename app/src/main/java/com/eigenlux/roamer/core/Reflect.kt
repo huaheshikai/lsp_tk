@@ -81,7 +81,7 @@ object Reflect {
             }
         }
         if (first != null) skipped(type, all.size - kept, first)
-        return if (first == null) all else all.copyOf(kept)
+        return if (first == null) all else Array(kept) { all[it] }
     }
 
     /** Declared constructors whose parameters load; see [methods]. */
@@ -104,7 +104,7 @@ object Reflect {
             }
         }
         if (first != null) skipped(type, all.size - kept, first)
-        return if (first == null) all else all.copyOf(kept)
+        return if (first == null) all else Array(kept) { all[it] }
     }
 
     private fun usable(type: Class<*>, all: Array<Method>): Array<Method> {
@@ -120,7 +120,7 @@ object Reflect {
             }
         }
         if (first != null) skipped(type, all.size - kept, first)
-        return if (first == null) all else all.copyOf(kept)
+        return if (first == null) all else Array(kept) { all[it] }
     }
 
     /** Notes members skipped on this device (count -1: the whole class), so bug reports show it. */

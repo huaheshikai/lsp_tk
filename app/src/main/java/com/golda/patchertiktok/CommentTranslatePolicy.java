@@ -2,6 +2,7 @@ package com.golda.patchertiktok;
 
 
 import com.eigenlux.roamer.core.*;
+import com.eigenlux.roamer.privacy.*;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -13,13 +14,13 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /** Android-free language eligibility and bounded, monotonic dispatch accounting. */
-final class CommentTranslatePolicy {
+public final class CommentTranslatePolicy {
     private static final Pattern TAG = Pattern.compile("[a-z]{2,3}(-[a-z0-9]{2,8})*");
     private static final Pattern SEPARATORS = Pattern.compile("[,;\\s\\p{Z}،؛，、；]+");
 
     private CommentTranslatePolicy() { }
 
-    static String language(String value) {
+    public static String language(String value) {
         if (value == null) return "";
         String tag = value.trim().toLowerCase(Locale.ROOT).replace('_', '-');
         if (tag.length() < 2 || tag.length() > 63) return "";
@@ -30,7 +31,7 @@ final class CommentTranslatePolicy {
         return codes.getOrDefault(primary, "");
     }
 
-    static Set<String> exclusions(String input) {
+    public static Set<String> exclusions(String input) {
         if (input == null || input.isEmpty()) return Collections.emptySet();
         Set<String> result = new LinkedHashSet<>();
         for (String token : SEPARATORS.split(input)) {

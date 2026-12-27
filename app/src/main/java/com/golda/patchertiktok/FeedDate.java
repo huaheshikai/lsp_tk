@@ -2,6 +2,7 @@ package com.golda.patchertiktok;
 
 
 import com.eigenlux.roamer.core.*;
+import com.eigenlux.roamer.privacy.*;
 /** The date and the view counter occupy the same slot on TikTok 48. */
 final class FeedDate {
     private static final long EARLIEST = 1_400_000_000_000L;

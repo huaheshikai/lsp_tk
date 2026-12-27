@@ -2,6 +2,7 @@ package com.golda.patchertiktok
 
 
 import com.eigenlux.roamer.core.*
+import com.eigenlux.roamer.privacy.*
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -110,7 +111,7 @@ object TiktokPatchBridge {
                 call.finish(result, error)
             }
             Hooks.after(hook, call)
-            if (call.hasThrowable()) throw call.getThrowable()
+            if (call.hasThrowable()) throw call.getThrowable()!!
             return call.getResult()
         }
     }

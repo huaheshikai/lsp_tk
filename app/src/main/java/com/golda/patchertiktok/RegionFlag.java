@@ -2,6 +2,7 @@ package com.golda.patchertiktok;
 
 
 import com.eigenlux.roamer.core.*;
+import com.eigenlux.roamer.privacy.*;
 import java.util.regex.Pattern;
 
 /** Country flags as emoji, kept apart from Android classes for tests. */

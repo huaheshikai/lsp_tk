@@ -2,6 +2,7 @@ package com.golda.patchertiktok;
 
 
 import com.eigenlux.roamer.core.*;
+import com.eigenlux.roamer.privacy.*;
 /**
  * A fixed set of the newest {@code capacity} video ids, kept as plain longs: a ring holds them in
  * the order they came, an open-addressing table answers "seen?". 10 000 ids take about 200 KB,

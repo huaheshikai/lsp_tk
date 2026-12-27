@@ -2,6 +2,7 @@ package com.golda.patchertiktok;
 
 
 import com.eigenlux.roamer.core.*;
+import com.eigenlux.roamer.privacy.*;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -13,8 +14,8 @@ import java.util.Set;
  * The user's own feed filter: words or #hashtags, @authors, minimum likes and views, countries.
  * Pure logic, so the matching can be tested without TikTok.
  */
-final class FilterRules {
-    static final FilterRules NONE = new FilterRules(Collections.emptySet(), Collections.emptySet(), 0, 0, Collections.emptySet());
+public final class FilterRules {
+    public static final FilterRules NONE = new FilterRules(Collections.emptySet(), Collections.emptySet(), 0, 0, Collections.emptySet());
 
     private final String[] words;
     private final Set<String> exactTags;
@@ -40,12 +41,12 @@ final class FilterRules {
     }
 
     /** Entries are separated by commas or new lines; case does not matter. */
-    static FilterRules parse(String words, String authors, long minLikes, long minViews) {
+    public static FilterRules parse(String words, String authors, long minLikes, long minViews) {
         return parse(words, authors, minLikes, minViews, null);
     }
 
     /** Countries are two-letter codes, separated the same way; anything else is ignored. */
-    static FilterRules parse(String words, String authors, long minLikes, long minViews, String countries) {
+    public static FilterRules parse(String words, String authors, long minLikes, long minViews, String countries) {
         Set<String> codes = countryCodes(countries);
         Set<String> terms = split(words, false);
         Set<String> names = split(authors, true);
