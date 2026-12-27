@@ -194,6 +194,12 @@ final class SettingsSearch {
             case Prefs.AUTO_STREAK: return "огоньки огонёк streaks";
             case Prefs.AUTO_TRANSLATE: return "автоперевод перевод комментариев translate translation";
             case Prefs.PREFER_H264: return "слабый телефон нагрев батарея кодек h264 h.264 codec battery";
+            case Prefs.PRE_LAUNCH_GUARD: return "熔断 断网 启动 守卫 代理 guard vpn leak dns";
+            case Prefs.FAKE_GPS: return "虚拟 定位 坐标 漂移 gps location drift mock";
+            case Prefs.HIDE_WIFI: return "wifi ssid bssid mac 热点 扫描";
+            case Prefs.UNMETERED_NETWORK: return "非计费 网络 流量 限流 unmetered metered";
+            case Prefs.HIDE_IME: return "输入法 隔离 中文 搜狗 百度 微信 ime keyboard";
+            case Prefs.SPOOF_ANDROID_ID: return "android id 种子 重置 设备 标识 seed reset";
             case Prefs.NO_HDR: return "hdr яркость brightness";
             default: return "";
         }

@@ -1,39 +1,31 @@
-# Roamer (LSPosed / libxposed API 102)
+# Roamer (Kotlin · libxposed API 102)
 
-Roamer 是一款基于 **libxposed API 102** 的纯 LSPosed 模块（Kotlin + Jetpack Compose），用于为作用域内的目标应用伪装 SIM 卡国家代码（ISO）、运营商名称、MCC/MNC、在网信息、时区、基站信息及应用级区域语言（Per-app locale）。
+无桌面图标的 **TikTok 专属增强与环境隐匿模块**，基于 Kotlin + `libxposed` API 102 构建，全中文界面。
 
-[English](README.md) · **简体中文**
+**简体中文** · [English](README.md)
 
-技术栈：Kotlin · Jetpack Compose · libxposed API 102 (`api` + `service`) · Haze · minSdk 31 (Android 12+)
+## 核心特性
 
-## 主要功能
-
-- **纯 LSPosed 架构（API 102）**：基于 `io.github.libxposed:api:102.0.0` 与 `service:102.0.0`，通过 `RemotePreferences` 实时跨进程同步配置，无需 Shizuku，不修改系统 `CarrierConfig` 数据库。
-- **全量 Telephony 与区域伪装**：
-  - SIM 国家 ISO（`getSimCountryIso` / `SubscriptionInfo.getCountryIso` / `gsm.sim.operator.iso-country`）
-  - 运营商名称（`getSimOperatorName` / `getSimCarrierIdName` / `SubscriptionInfo.getCarrierName`）
-  - MCC / MNC（`getSimOperator` / `SubscriptionInfo.getMccString/getMncString` / `Resources.configuration.mcc/mnc`），支持自动匹配与手动自定义编辑
-  - 在网信息（`getNetworkCountryIso` / `getNetworkOperator` / `getNetworkOperatorName` / `isNetworkRoaming`）
-  - 时区同步（`TimeZone.getDefault()` 跟随伪装国家主时区）
-  - 可选隐藏基站信息（拦截 `getAllCellInfo()` 防止从基站反查真实 MCC/MNC）
-  - 应用级区域同步（在选中的应用启动时同步 `Locale`）
-- **无 SIM 卡 / 虚拟卡槽支持**：在未插 SIM 卡的 Wi-Fi 设备或拔卡状态下自动提供虚拟卡槽 1，并向目标应用回报 `SIM_STATE_READY` 与 `hasIccCard() == true`。
-- **按作用域生效**：在 LSPosed 中勾选哪些目标应用，就只对哪些应用生效，不影响系统其他应用与真实网络通话。
-- **全球国家与运营商预设**：内置全部 ISO 3166-1 国家/地区及按用户数排序的运营商预设，支持自定义与 JSON 配置导入导出。
-
-## 环境要求
-
-- Android 12+ (`minSdk 31`)
-- 支持 **libxposed API 101 / 102** 的 LSPosed 框架
-- 安装后在 LSPosed 中启用 Roamer 并勾选需要伪装的目标应用
+- **双界面分离（无桌面图标）**：
+  - 从 **LSPosed Manager → 模块设置** 进入模块专属中文页面（`ModuleSettingsActivity`）：查看 TikTok 版本、一键强停跳转、检查更新，以及 **本机 IP 与 TikTok 环境体检**（VPN/代理隧道、DNS 泄漏、IPv4/IPv6 出口归属地与双栈一致性、TikTok 节点连通延迟）。
+  - 从 **TikTok 个人主页 → 右上角菜单 → 模块设置** 或模块页按钮进入 TikTok 内嵌全中文增强菜单。
+- **地区伪装与环境隐匿**：
+  - SIM / MCC-MNC / 运营商 / `getSimCarrierIdName` / 在网信息 / `Configuration.mcc/mnc` / 时区 / TikTok 内部 `FeatureProducer` 请求参数与推荐流地区分离。
+  - **冷启动断网熔断守卫**：未开 VPN、检测到国内 DNS 或地区受限时启动弹窗拦截。
+  - **Wi-Fi 信息净化**：净化 SSID / BSSID / MAC 并清空附近热点扫描。
+  - **深度代理隐藏与非计费网络伪装**：拦截系统代理属性、`getDefaultProxy`、`ProxySelector` 与 `TRANSPORT_VPN`，可选上报非计费网络。
+  - **输入法列表隔离**：隐藏常见中文输入法包名。
+  - **虚拟 GPS 坐标（含微漂移）**：基于目标地区提供城市坐标（每 3 秒 ±5 米微漂移）并隐藏模拟定位标记。
+  - **自定义 Android ID 种子与一键重置**：支持输入自定义种子派生确定性 ID 或一键生成新 ID。
+  - 屏蔽定位/基站信息、隐藏 Root 检测、关闭行为追踪与陀螺仪采集。
+- **媒体与体验增强**：融合 `TiktokPatchXposed`（去广告、无水印原画下载、直播录制、评论翻译、自动滚动、幽灵模式、保留撤回消息、精确日期与时间、A/B 开关编辑器等）。
 
 ## 构建说明
 
 ```bash
-./gradlew :app:testDebugUnitTest    # 执行 JVM 单元测试
-./gradlew :app:assembleDebug        # 构建 Debug APK
+./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
 ```
 
-## 开源协议
+## 开源协议与致谢
 
-基于 [MIT License](LICENSE) 开源。
+基于 [MIT License](LICENSE) 开源，感谢 [eigenlux-ai/roamer](https://github.com/eigenlux-ai/roamer) 与 [hik0w/TiktokPatchXposed](https://github.com/hik0w/TiktokPatchXposed)。

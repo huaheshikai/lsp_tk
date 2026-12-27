@@ -1,37 +1,31 @@
-# Roamer (LSPosed / libxposed API 102)
+# Roamer (Kotlin · libxposed API 102)
 
-Roamer is a pure **libxposed API 102** LSPosed module (Kotlin + Jetpack Compose) for spoofing SIM country ISO, carrier name, MCC/MNC, network info, time zone, cell tower info, and per-app locale inside scoped target applications.
+A headless **TikTok enhancement and environment guard module** built with Kotlin and `libxposed` API 102 (no desktop launcher icon; Simplified Chinese UI).
 
 **English** · [简体中文](README.zh-CN.md)
 
-Stack: Kotlin · Jetpack Compose · libxposed API 102 (`api` + `service`) · Haze · minSdk 31 (Android 12+)
-
 ## Key Features
 
-- **Pure libxposed API 102**: Built on `io.github.libxposed:api:102.0.0` and `service:102.0.0` with real-time `RemotePreferences` sync. No Shizuku required and no system `CarrierConfig` mutations.
-- **Comprehensive Telephony & Region Spoofing**:
-  - SIM Country ISO (`getSimCountryIso`, `SubscriptionInfo.getCountryIso`, `gsm.sim.operator.iso-country`)
-  - Carrier Name (`getSimOperatorName`, `getSimCarrierIdName`, `SubscriptionInfo.getCarrierName`)
-  - MCC / MNC (`getSimOperator`, `SubscriptionInfo` MCC/MNC, `Resources.configuration.mcc/mnc`) with curated defaults and manual custom editing
-  - Network Info (`getNetworkCountryIso`, `getNetworkOperator`, `getNetworkOperatorName`, `isNetworkRoaming`)
-  - Time Zone Sync (`TimeZone.getDefault()` matched to the spoofed country's primary time zone)
-  - Optional Cell Info Hiding (`getAllCellInfo()` returns empty list)
-  - Per-App Locale Sync (applies target locale on app startup for enrolled packages)
-- **No-SIM / Virtual Slot Support**: Automatically provides a virtual Slot 1 on Wi-Fi-only or SIM-less devices and reports `SIM_STATE_READY` + `hasIccCard() == true` to scoped apps.
-- **Scoped by LSPosed**: Only affects applications checked in LSPosed's module scope.
-
-## Requirements
-
-- Android 12+ (`minSdk 31`)
-- An LSPosed framework supporting **libxposed API 101 / 102**
+- **No Launcher Icon · Dual UI**:
+  - Open the module's own page from **LSPosed Manager → Module settings** (`ModuleSettingsActivity`): TikTok version detection, one-tap app info shortcut, GitHub update check, and live **IP & TikTok environment audit** (VPN/proxy, DNS leak, IPv4/IPv6 exit & dual-stack consistency, TikTok reachability latency).
+  - Open TikTok's embedded settings menu from **Profile → Menu → Mod settings** or the button on the module page.
+- **Region Spoofing & Environment Hardening**:
+  - Full SIM / MCC-MNC / carrier / `getSimCarrierIdName` / network / `Configuration.mcc/mnc` / time zone / TikTok `FeatureProducer` request parameter spoofing with independent feed region.
+  - **Cold-start pre-launch network guard**: warns and offers one-tap exit if VPN is off, domestic DNS leaks, or region is unset/restricted.
+  - **Wi-Fi sanitization**: masks SSID/BSSID/MAC and returns empty scan results.
+  - **Deep proxy hiding & unmetered network**: hides proxy properties, `getDefaultProxy`, `ProxySelector`, and `TRANSPORT_VPN`, with optional unmetered network reporting.
+  - **IME isolation**: hides common Chinese IME packages from TikTok.
+  - **Virtual GPS with micro-drift**: target-region city coordinates with 3-second ±5m drift and mock-flag hiding.
+  - **Custom Android ID seed & one-tap reset**.
+  - Location/cell tower blocking, root-check hiding, and tracker/motion blocking.
+- **TikTok Enhancements**: Powered by `TiktokPatchXposed` (ad blocking, watermark-free downloads, LIVE recording, comment translation, auto-scroll, ghost mode, unsent message retention, exact timestamps, A/B flag editor, and more).
 
 ## Build & Test
 
 ```bash
-./gradlew :app:testDebugUnitTest    # Run JVM unit tests
-./gradlew :app:assembleDebug        # Build Debug APK
+./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
 ```
 
-## License
+## License & Credits
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE). Built upon [eigenlux-ai/roamer](https://github.com/eigenlux-ai/roamer) and [hik0w/TiktokPatchXposed](https://github.com/hik0w/TiktokPatchXposed).

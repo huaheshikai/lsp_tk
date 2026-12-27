@@ -14,9 +14,9 @@ android {
         applicationId = "com.eigenlux.roamer"
         minSdk = 31
         targetSdk = 36
-        // CI (release workflow) derives these from the git tag; local builds fall back to 2 / "1.0.1".
-        versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 2
-        versionName = System.getenv("VERSION_NAME") ?: "1.0.1"
+        // CI (release workflow) derives these from the git tag; local builds fall back to 5 / "1.1.0".
+        versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 5
+        versionName = System.getenv("VERSION_NAME") ?: "1.1.0"
     }
 
     signingConfigs {
@@ -48,7 +48,7 @@ android {
     }
     packaging {
         // Keep META-INF/xposed/* module descriptor while stripping unused metadata.
-        resources.excludes += listOf("META-INF/*", "META-INF/androidx/**", "META-INF/com/**", "kotlin/**", "**.properties")
+        resources.excludes += listOf("META-INF/*", "META-INF/androidx/**", "META-INF/com/**", "**.properties")
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

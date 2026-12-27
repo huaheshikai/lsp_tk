@@ -162,6 +162,11 @@ final class Prefs {
     static final String BLOCK_LOCATION = "block_location";
     static final String HIDE_VPN = "hide_vpn";
     static final String SPOOF_ANDROID_ID = "spoof_android_id";
+    static final String PRE_LAUNCH_GUARD = "pre_launch_guard";
+    static final String HIDE_WIFI = "hide_wifi";
+    static final String UNMETERED_NETWORK = "unmetered_network";
+    static final String HIDE_IME = "hide_ime";
+    static final String FAKE_GPS = "fake_gps";
     /** Play videos TikTok muted over a copyright claim, while their audio is still delivered. */
     static final String UNMUTE = "unmute_copyright";
     static final String SELF_REPOST = "self_repost";
@@ -191,6 +196,8 @@ final class Prefs {
     static final String CAMERA_EXTRAS = "camera_extras";
     /** The random Android ID shown instead of the real one; made once. */
     static final String ANDROID_ID = "android_id_value";
+    /** Optional custom seed used to deterministically derive the spoofed Android ID. */
+    static final String ANDROID_ID_SEED = "android_id_seed";
     /** Languages left untranslated, e.g. "en, uk". */
     static final String TRANSLATE_EXCLUDE = "translate_exclude";
     static final String DOWNLOAD_NAME = "download_name_template";
@@ -325,6 +332,11 @@ final class Prefs {
         DEFAULTS.put(BLOCK_LOCATION, false);
         DEFAULTS.put(HIDE_VPN, false);
         DEFAULTS.put(SPOOF_ANDROID_ID, false);
+        DEFAULTS.put(PRE_LAUNCH_GUARD, false);
+        DEFAULTS.put(HIDE_WIFI, false);
+        DEFAULTS.put(UNMETERED_NETWORK, false);
+        DEFAULTS.put(HIDE_IME, false);
+        DEFAULTS.put(FAKE_GPS, false);
         DEFAULTS.put(UNMUTE, false);
         DEFAULTS.put(SELF_REPOST, false);
         DEFAULTS.put(BLOCK_HOLD_REPOST, false);
@@ -374,7 +386,7 @@ final class Prefs {
         oldVideoDays = Math.max(1, loaded.getInt(OLD_VIDEO_DAYS, DEFAULT_OLD_VIDEO_DAYS));
         oldVideoHours = Math.max(0, loaded.getInt(OLD_VIDEO_HOURS, 0));
         for (String key : new String[]{FILTER_WORDS, FILTER_AUTHORS, FILTER_COUNTRIES, SPEEDS, TRANSLATE_EXCLUDE, FEED_LANGUAGES, STREAK_STICKER,
-                STREAK_STICKER_TITLE, STREAK_STICKER_URL, STREAK_EXCLUDED, ANDROID_ID, FONT_SOURCE, FONT_FILE, FEED_REGION,
+                STREAK_STICKER_TITLE, STREAK_STICKER_URL, STREAK_EXCLUDED, ANDROID_ID, ANDROID_ID_SEED, FONT_SOURCE, FONT_FILE, FEED_REGION,
                 DOWNLOAD_NAME, DOWNLOAD_FOLDER, UPDATE_AVAILABLE, UPDATE_URL}) TEXTS.put(key, loaded.getString(key, ""));
         for (String key : new String[]{FILTER_MIN_LIKES, FILTER_MIN_VIEWS}) NUMBERS.put(key, loaded.getLong(key, 0));
         NUMBERS.put(ACCENT_COLOR, loaded.getLong(ACCENT_COLOR, DEFAULT_ACCENT));

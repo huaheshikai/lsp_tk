@@ -114,7 +114,13 @@ final class I18n {
         BACKUP_UNDO, BACKUP_UNDO_HINT, BACKUP_UNDONE, BACKUP_NOTHING_TO_UNDO,
         VIDEO_INFO, VIDEO_INFO_DESC, VIDEO_PUBLISHED, VIDEO_DURATION, VIDEO_RESOLUTION, VIDEO_VIEWS, VIDEO_LIKES, VIDEO_COMMENTS, VIDEO_SHARES, VIDEO_SAVES,
         COMMENT_ACTIONS, COMMENT_ACTIONS_DESC, MESSAGE_LINKS, MESSAGE_LINKS_DESC, SELECT_TEXT, TEXT_AND_LINKS, COPY_TEXT,
-        PICK_ORIGINALS, PICK_ALL, PICK_NONE, PICK_DOWNLOAD, PICK_POSITION, PICK_NO_PREVIEW
+        PICK_ORIGINALS, PICK_ALL, PICK_NONE, PICK_DOWNLOAD, PICK_POSITION, PICK_NO_PREVIEW,
+        PRE_LAUNCH_GUARD, PRE_LAUNCH_GUARD_DESC,
+        HIDE_WIFI, HIDE_WIFI_DESC,
+        UNMETERED_NETWORK, UNMETERED_NETWORK_DESC,
+        HIDE_IME, HIDE_IME_DESC,
+        FAKE_GPS, FAKE_GPS_DESC,
+        ANDROID_ID_SEED, ANDROID_ID_SEED_HINT, ANDROID_ID_RESET, ANDROID_ID_RESET_DONE
     }
 
     // Separate factories keep inactive languages out of startup, including their arrays and lambdas.
@@ -214,7 +220,14 @@ final class I18n {
                 "Undo last import", "Changes made after importing will stay. Undo is available until you close mod settings.", "Import undone", "There are no imported changes left to undo.",
                 "About this video", "Press and hold the date in the feed to see video details and stats.", "Published", "Duration", "Resolution", "Views", "Likes", "Comments", "Shares", "Saves",
                 "Comment text and links", "Press and hold a comment to select text or open a link.", "Links in messages", "Press and hold a message to choose a link to open.", "Select text", "Text and links", "Copy text",
-                "Full size · original order", "Select all", "Deselect all", "Download (%d)", "Photo %1$d of %2$d", "Preview unavailable"
+                "Full size · original order", "Select all", "Deselect all", "Download (%d)", "Photo %1$d of %2$d", "Preview unavailable",
+                "Pre-launch network guard", "Warn on cold start if VPN is inactive, domestic DNS leaks, or region is restricted.",
+                "Hide Wi-Fi info", "Sanitize SSID/BSSID/MAC and return empty nearby Wi-Fi scan results.",
+                "Unmetered network", "Report active network as unmetered to avoid cellular heuristics and quality limits.",
+                "Isolate Chinese IMEs", "Hide common Chinese input method packages from TikTok's IME list.",
+                "Virtual GPS (with drift)", "Provide target region city coordinates with 5m micro-drift and hide mock flags.",
+                "Custom Android ID seed", "Leave empty to use a random persisted ID. Current: %s",
+                "Reset Android ID", "Android ID reset: %s"
         };
     }
 
@@ -283,7 +296,7 @@ final class I18n {
                 "保存位置和文件名", "保存到", "Movies、Pictures、Music", "Download", "DCIM（与相机照片放在一起）", "用于模块的下载和直播录制。选择 DCIM 时，音频仍保存到 Music。TikTok 自带的保存不受影响。", "文件夹", "位于上方所选位置内。留空即 TikTok。用 / 表示子文件夹，例如 TikTok/{author} 可为每位作者单独建文件夹。", "文件名", "留空则保持原来的 TikTok_{id}_… 命名。占位符：{author} @用户名，{name} 昵称，{id} 作品 ID，{date} 和 {time} 发布（或保存）时间，{type} video、photo 或 audio，{quality} 分辨率，{n} 组内序号。没有 {n} 时，一起保存的文件会加上 _01、_02…", "示例：%s",
                 "账号地区", "应用语言", "视频地区", "描述语言", "标记的地点", "仅在以下地区显示", "与你的距离", "评论语言", "点按某一行即可复制", "已复制",
                 "国旗详情", "点按作者的国旗，查看账号和视频地区、语言及标记的地点。需开启“作者所在国家”", "%d 小时", "小时数",
-                "A/B 开关编辑器", "查看并覆盖 TikTok 内部实验开关。实验性功能 — 错误的值可能导致闪退", "打开 A/B 开关", "共 %1$d · 已读 %2$d · 自定义 %3$d", "名称或键名", "搜索值", "全部", "已修改", "模块", "已读", "布尔", "数字", "文本", "JSON", "开启", "关闭", "跟随 TikTok", "服务器: %s", "模块", "自定义", "表单", "JSON", "保存", "重置", "重置全部自定义开关", "要重置你对所有 A/B 开关的修改吗？模组提供的值将会保留。", "导出全部开关 (JSON)", "已导出开关", "已复制: %s", "无效的值: %s", "正在加载开关…", "仅显示前 %d 项", "连续三次快速闪退后，已暂停自定义 A/B 开关", "重新应用", "复制个人主页信息", "长按主页的 @用户名 或简介以复制 @用户名、用户 ID 或简介", "复制 @用户名", "复制用户 ID", "复制简介", "已复制 @用户名", "已复制用户 ID", "已复制简介", "检查模块更新", "每天检查一次 GitHub 上是否有新版 TiktokPatchXposed", "检查更新", "正在检查…", "发现新版本 %s", "已是最新版本", "检查更新失败", "精选",
+                "A/B 开关编辑器", "查看并覆盖 TikTok 内部实验开关。实验性功能 — 错误的值可能导致闪退", "打开 A/B 开关", "共 %1$d · 已读 %2$d · 自定义 %3$d", "名称或键名", "搜索值", "全部", "已修改", "模块", "已读", "布尔", "数字", "文本", "JSON", "开启", "关闭", "跟随 TikTok", "服务器: %s", "模块", "自定义", "表单", "JSON", "保存", "重置", "重置全部自定义开关", "要重置你对所有 A/B 开关的修改吗？模组提供的值将会保留。", "导出全部开关 (JSON)", "已导出开关", "已复制: %s", "无效的值: %s", "正在加载开关…", "仅显示前 %d 项", "连续三次快速闪退后，已暂停自定义 A/B 开关", "重新应用", "复制个人主页信息", "长按主页的 @用户名 或简介以复制 @用户名、用户 ID 或简介", "复制 @用户名", "复制用户 ID", "复制简介", "已复制 @用户名", "已复制用户 ID", "已复制简介", "检查模块更新", "每天检查一次 GitHub 上是否有新版 Roamer", "检查更新", "正在检查…", "发现新版本 %s", "已是最新版本", "检查更新失败", "精选",
                 "测试版", "连接已中断，已录制的部分已保存到 %s。",
                 "正在加载聊天…", "无法保存文件。请检查文件夹和可用空间。", "无法打开文件选择器。", "无法复制文本，请尝试保存为文件。",
                 "用逗号或空格分隔语言代码。留空即可翻译所有语言的评论。TikTok 自身的翻译设置仍然有效。", "无法识别的代码：%s", "无法加载国家或地区列表，请重新打开此页面。",
@@ -317,7 +330,14 @@ final class I18n {
                 "撤销上次导入", "保留导入后手动修改的设置。关闭模组设置后将无法撤销。", "已撤销导入", "没有可撤销的导入更改。",
                 "视频详情", "长按信息流中的日期即可查看视频详情和统计数据。", "发布日期", "时长", "分辨率", "播放量", "点赞", "评论", "分享", "收藏",
                 "评论文字和链接", "长按评论可选择文字或打开链接。", "消息中的链接", "长按消息即可选择要打开的链接。", "选择文字", "文字和链接", "复制文字",
-                "原尺寸，按原顺序排列", "全选", "取消全选", "下载（%d）", "第 %1$d 张，共 %2$d 张", "无法预览"
+                "原尺寸，按原顺序排列", "全选", "取消全选", "下载（%d）", "第 %1$d 张，共 %2$d 张", "无法预览",
+                "冷启动断网熔断守卫", "启动时若未开 VPN、检测到国内 DNS 或地区受限，则弹窗拦截避免直连暴露。",
+                "隐藏 Wi-Fi 信息", "净化当前 SSID / BSSID / MAC，并清空附近热点扫描结果以防反查位置。",
+                "伪装非计费网络", "将当前网络标记为非计费（Wi-Fi 级别），减少蜂窝网络限流与降画质。",
+                "输入法列表隔离", "从 TikTok 读取的输入法列表中隐藏搜狗/百度/微信等常见中文输入法。",
+                "虚拟 GPS 坐标（含微漂移）", "向 TikTok 提供目标国家城市坐标（每 3 秒 ±5 米微漂移）并隐藏模拟定位标记。",
+                "自定义 Android ID 种子", "留空则使用随机生成的持久 ID。当前值：%s",
+                "一键重置 Android ID", "已重置 Android ID：%s"
         };
     }
 

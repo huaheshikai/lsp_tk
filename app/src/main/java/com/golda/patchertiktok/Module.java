@@ -96,6 +96,7 @@ final class Module {
         });
         run("region", () -> RegionSpoof.install(loader));
         run("privacy", Privacy::install);
+        if (main) run("launch guard", () -> LaunchGuard.install(app));
         if (RegionSpoof.active() && Prefs.on(Prefs.REGION_LANGUAGE)) {
             run("recommendation", () -> Recommendation.install(app, loader));
         }

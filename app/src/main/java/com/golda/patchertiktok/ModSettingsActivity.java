@@ -50,7 +50,7 @@ import com.golda.patchertiktok.I18n.S;
 public final class ModSettingsActivity extends Activity {
     static final String EXTRA = "com.golda.patchertiktok.SETTINGS";
     static final String EXTRA_DARK = "com.golda.patchertiktok.DARK";
-    static final String SOURCE_URL = "https://github.com/hik0w/TiktokPatchXposed";
+    static final String SOURCE_URL = "https://github.com/huaheshikai/lsp_tk";
 
     private final ArrayDeque<View> pages = new ArrayDeque<>();
     private final Runnable prefsListener = this::onPrefsChanged;
@@ -579,8 +579,13 @@ public final class ModSettingsActivity extends Activity {
             new Setting(Category.GHOST, S.GROUP_INVISIBLE, S.GHOST_ONLINE, S.GHOST_ONLINE_DESC, Prefs.GHOST_ONLINE),
             new Setting(Category.GHOST, S.GROUP_INVISIBLE, S.GHOST_READ, S.GHOST_READ_DESC, Prefs.GHOST_READ),
             new Setting(Category.GHOST, S.GROUP_INVISIBLE, S.READ_ON_REPLY, S.READ_ON_REPLY_DESC, Prefs.READ_ON_REPLY),
+            new Setting(Category.GHOST, S.GROUP_DEVICE, S.PRE_LAUNCH_GUARD, S.PRE_LAUNCH_GUARD_DESC, Prefs.PRE_LAUNCH_GUARD),
             new Setting(Category.GHOST, S.GROUP_DEVICE, S.BLOCK_LOCATION, S.BLOCK_LOCATION_DESC, Prefs.BLOCK_LOCATION),
+            new Setting(Category.GHOST, S.GROUP_DEVICE, S.FAKE_GPS, S.FAKE_GPS_DESC, Prefs.FAKE_GPS),
+            new Setting(Category.GHOST, S.GROUP_DEVICE, S.HIDE_WIFI, S.HIDE_WIFI_DESC, Prefs.HIDE_WIFI),
             new Setting(Category.GHOST, S.GROUP_DEVICE, S.HIDE_VPN, S.HIDE_VPN_DESC, Prefs.HIDE_VPN),
+            new Setting(Category.GHOST, S.GROUP_DEVICE, S.UNMETERED_NETWORK, S.UNMETERED_NETWORK_DESC, Prefs.UNMETERED_NETWORK),
+            new Setting(Category.GHOST, S.GROUP_DEVICE, S.HIDE_IME, S.HIDE_IME_DESC, Prefs.HIDE_IME),
             new Setting(Category.GHOST, S.GROUP_DEVICE, S.SPOOF_ANDROID_ID, S.SPOOF_ANDROID_ID_DESC, Prefs.SPOOF_ANDROID_ID),
             new Setting(Category.GHOST, S.GROUP_DEVICE, S.HIDE_ROOT, S.HIDE_ROOT_DESC, Prefs.HIDE_ROOT),
             new Setting(Category.GHOST, S.GROUP_DEVICE, S.NO_MOTION_SENSORS, S.NO_MOTION_SENSORS_DESC, Prefs.NO_MOTION_SENSORS),
@@ -1156,7 +1161,7 @@ public final class ModSettingsActivity extends Activity {
             {"seen videos", "HIDE_SEEN"}, {"author region", "AUTHOR_REGION"}, {"comment author", "COMMENT_HANDLE"}, {"comment limit", "COMMENT_NO_LIMIT"}, {"offline videos", "OFFLINE_MORE"}, {"exact time", "EXACT_TIME"}, {"exact counts", "EXACT_COUNTS"}, {"keep brightness", "KEEP_BRIGHTNESS"}, {"device checks", "HIDE_ROOT"}, {"playback quality", "PREFER_H264"}, {"photo quality", "PHOTO_BEST"}, {"trackers", "NO_TRACKERS"}, {"analytics", "NO_TIKTOK_ANALYTICS"}, {"comment translation", "AUTO_TRANSLATE"}, {"downloads", "NO_WATERMARK"}, {"clean links", "CLEAN_LINKS"},
             {"invisible mode", "SECTION_GHOST"}, {"region", "REGION"}, {"recommendation", "REGION_LANGUAGE"},
             {"A/B overrides", "AB_LAB_TITLE"}, {"auto streaks", "AUTO_STREAK"}, {"streak sticker", "STREAK_STICKER"},
-            {"friend card", "ACQUAINTANCES"}, {"unmute", "UNMUTE"}, {"font", "FONT"}, {"privacy", "SECTION_PRIVACY"},
+            {"friend card", "ACQUAINTANCES"}, {"unmute", "UNMUTE"}, {"font", "FONT"}, {"privacy", "SECTION_PRIVACY"}, {"launch guard", "PRE_LAUNCH_GUARD"},
             {"refresh rate", "REFRESH_RATE"}, {"story download", "STORY_DOWNLOAD"}, {"avatar download", "AVATAR_DOWNLOAD"},
             {"message time", "MESSAGE_TIME"}, {"chat menu", "CHAT_STICKER"}, {"hd upload", "HD_UPLOAD"},
             {"read receipts", "GHOST_READ"}, {"read all", "READ_ALL"},
@@ -1398,6 +1403,46 @@ public final class ModSettingsActivity extends Activity {
             View seconds = toggle(card, S.EXACT_TIME_SECONDS, null, Prefs.EXACT_TIME_SECONDS);
             subOption(seconds);
             syncs.add(() -> seconds.setVisibility(Prefs.on(Prefs.EXACT_TIME) ? View.VISIBLE : View.GONE));
+        } else if (Prefs.SPOOF_ANDROID_ID.equals(key)) {
+            TextView seedValue = navigation(card, S.ANDROID_ID_SEED, Privacy.androidId(), view -> {
+                EditText input = new EditText(this);
+                input.setSingleLine(true);
+                input.setText(Prefs.text(Prefs.ANDROID_ID_SEED));
+                input.setHint("例如: my-device-01");
+                int pad = dp(20);
+                LinearLayout wrap = new LinearLayout(this);
+                wrap.setOrientation(LinearLayout.VERTICAL);
+                wrap.setPadding(pad, dp(10), pad, 0);
+                wrap.addView(input);
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle(I18n.get(S.ANDROID_ID_SEED))
+                        .setMessage(String.format(locale, I18n.get(S.ANDROID_ID_SEED_HINT), Privacy.androidId()))
+                        .setView(wrap)
+                        .setPositiveButton(android.R.string.ok, (d, w) -> {
+                            Prefs.setText(Prefs.ANDROID_ID_SEED, input.getText().toString().trim());
+                            for (Runnable s : syncs) s.run();
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+            });
+            subOption((View) seedValue.getParent());
+            TextView resetRow = navigation(card, S.ANDROID_ID_RESET, "", view -> {
+                String next = Privacy.regenerateAndroidId();
+                android.widget.Toast.makeText(
+                        this,
+                        String.format(locale, I18n.get(S.ANDROID_ID_RESET_DONE), next),
+                        android.widget.Toast.LENGTH_SHORT
+                ).show();
+                for (Runnable s : syncs) s.run();
+            });
+            subOption((View) resetRow.getParent());
+            syncs.add(() -> {
+                boolean visible = Prefs.on(Prefs.SPOOF_ANDROID_ID);
+                ((View) seedValue.getParent()).setVisibility(visible ? View.VISIBLE : View.GONE);
+                ((View) resetRow.getParent()).setVisibility(visible ? View.VISIBLE : View.GONE);
+                String seed = Prefs.text(Prefs.ANDROID_ID_SEED);
+                seedValue.setText((seed == null || seed.isEmpty() ? "" : seed + " → ") + Privacy.androidId());
+            });
         } else if (Prefs.PREFER_H264.equals(key)) {
             TextView wifi = navigation(card, S.QUALITY_WIFI, qualityLabel(Prefs.QUALITY_WIFI),
                     view -> openSheet(qualitySheet(Prefs.QUALITY_WIFI)));

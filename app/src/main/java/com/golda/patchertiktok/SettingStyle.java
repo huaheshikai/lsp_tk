@@ -44,6 +44,7 @@ final class SettingStyle {
             case NEW_PROFILE: case AB_LAB: case BLOCK_HOLD_REPOST: case SELF_REPOST:
             case GHOST_READ: case READ_ON_REPLY: case AUTO_STREAK: case SPOOF_ANDROID_ID:
             case LIVE_RECORD: case NO_TRACKERS: case NO_TIKTOK_ANALYTICS:
+            case PRE_LAUNCH_GUARD: case FAKE_GPS: case HIDE_WIFI: case UNMETERED_NETWORK: case HIDE_IME:
             case AUTO_TRANSLATE: case REGION_DETAILS: case COMMENT_MEDIA: case COPY_PROFILE:
             case COMMENT_ACTIONS: case MESSAGE_LINKS: case COPY_COMMENT: case BIO_LINKS: case VIDEO_INFO:
             case BURN_IN: case PREFER_H264: case UPLOAD_ORIGINAL: return full;
@@ -182,7 +183,12 @@ final class SettingStyle {
             case GHOST_TYPING: return "keyboard_circle_fill";
             case GHOST_ONLINE: return "person_dot_fill";
             case READ_ON_REPLY: return "paperplane_fill";
-            case BLOCK_LOCATION: return "map_pin_fill";
+            case BLOCK_LOCATION:
+            case FAKE_GPS: return "map_pin_fill";
+            case HIDE_WIFI: return "wifi";
+            case UNMETERED_NETWORK: return "globe_fill";
+            case HIDE_IME: return "keyboard_circle_fill";
+            case PRE_LAUNCH_GUARD: return "shield_lock_fill";
             case HIDE_ROOT: return "lock_fill";
             case NO_MOTION_SENSORS: return "phone_shake_fill";
             case HIDE_PASSKEY: return "person_passkey_fill";
