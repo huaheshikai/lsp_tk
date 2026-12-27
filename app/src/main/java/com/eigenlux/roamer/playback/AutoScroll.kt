@@ -471,7 +471,7 @@ object AutoScroll {
     private fun activity(feedPanel: Any): Activity? =
         Reflect.call(feedPanel, "getActivity") as? Activity ?: Reflect.get(feedPanel, "activity") as? Activity
 
-    private fun invoke(method: Method?, target: Any): Any? = try {
+    private fun invoke(method: Method?, target: Any?): Any? = try {
         method?.invoke(target)
     } catch (_: Throwable) {
         null
