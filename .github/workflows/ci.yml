@@ -38,8 +38,8 @@ jobs:
       - name: Set up Gradle (with cache)
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Unit tests + debug build
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug
+      - name: Unit tests + debug + release build
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4

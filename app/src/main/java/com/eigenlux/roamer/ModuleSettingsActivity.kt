@@ -20,7 +20,7 @@ import android.widget.Toast
 import com.eigenlux.roamer.audit.AuditLevel
 import com.eigenlux.roamer.audit.IpAudit
 import com.eigenlux.roamer.audit.IpAuditReport
-import com.golda.patchertiktok.TiktokPatchBridge
+import com.eigenlux.roamer.xposed.TiktokPatchBridge
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL

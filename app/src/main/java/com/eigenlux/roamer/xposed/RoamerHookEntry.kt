@@ -1,7 +1,6 @@
 package com.eigenlux.roamer.xposed
 
 import android.util.Log
-import com.golda.patchertiktok.TiktokPatchBridge
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface.ModuleLoadedParam
 import io.github.libxposed.api.XposedModuleInterface.PackageReadyParam

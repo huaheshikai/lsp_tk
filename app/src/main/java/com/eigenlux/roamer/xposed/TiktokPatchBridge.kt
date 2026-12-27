@@ -1,15 +1,13 @@
-package com.golda.patchertiktok
+package com.eigenlux.roamer.xposed
 
-
-import com.eigenlux.roamer.core.*
-import com.eigenlux.roamer.privacy.*
-import com.eigenlux.roamer.ui.SettingsEntry
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.util.Log
+import com.eigenlux.roamer.core.Hooks
+import com.eigenlux.roamer.ui.SettingsEntry
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.reflect.Executable
