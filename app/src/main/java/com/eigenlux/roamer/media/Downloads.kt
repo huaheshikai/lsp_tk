@@ -32,13 +32,13 @@ object Downloads {
     }
 
     private fun installScreenshots() {
-        Hooks.findAndHook(Window::class.java, "setFlags", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, object : Hooks.Hook() {
+        Hooks.findAndHook(Window::class.java, "setFlags", java.lang.Integer.TYPE, java.lang.Integer.TYPE, object : Hooks.Hook() {
             override fun before(param: Hooks.Call) {
                 if (!Prefs.on(Prefs.SCREENSHOTS)) return
                 param.args[0] = (param.args[0] as Int) and WindowManager.LayoutParams.FLAG_SECURE.inv()
             }
         })
-        Hooks.findAndHook(SurfaceView::class.java, "setSecure", Boolean::class.javaPrimitiveType, object : Hooks.Hook() {
+        Hooks.findAndHook(SurfaceView::class.java, "setSecure", java.lang.Boolean.TYPE, object : Hooks.Hook() {
             override fun before(param: Hooks.Call) {
                 if (Prefs.on(Prefs.SCREENSHOTS)) param.args[0] = false
             }

@@ -43,7 +43,7 @@ class DownloadSheet private constructor(private val activity: Activity) {
     class Row(
         @JvmField val title: String,
         @JvmField val detail: String?,
-        @JvmField val icon: Glyph.Kind,
+        @JvmField val icon: Glyph.Kind?,
         @JvmField val tile: Int,
         @JvmField val best: Boolean
     ) {
@@ -245,7 +245,7 @@ class DownloadSheet private constructor(private val activity: Activity) {
         }
         val size = dp(20f)
         val icon = HostIcons.create(activity, if (item.detail != null) "link_fill" else "doc_on_doc_fill", size, palette.icon)
-            ?: ImageView(activity).apply { setImageDrawable(Glyph(item.icon, palette.icon, size)) }
+            ?: ImageView(activity).apply { item.icon?.let { setImageDrawable(Glyph(it, palette.icon, size)) } }
         val iconParams = LinearLayout.LayoutParams(size, size).apply { marginEnd = dp(12f) }
         row.addView(icon, iconParams)
         val labels = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
@@ -328,7 +328,7 @@ class DownloadSheet private constructor(private val activity: Activity) {
                 cornerRadius = dp(10f).toFloat()
             }
             scaleType = ImageView.ScaleType.CENTER
-            setImageDrawable(item.image ?: Glyph(item.icon, 0xFFFFFFFF.toInt(), dp(18f)))
+            setImageDrawable(item.image ?: item.icon?.let { Glyph(it, 0xFFFFFFFF.toInt(), dp(18f)) })
         }
         val tileParams = LinearLayout.LayoutParams(dp(34f), dp(34f)).apply { marginEnd = dp(12f) }
         row.addView(tile, tileParams)
