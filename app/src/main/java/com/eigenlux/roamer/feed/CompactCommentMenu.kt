@@ -8,7 +8,7 @@ import com.eigenlux.roamer.core.Prefs
 import com.eigenlux.roamer.core.Reflect
 import com.eigenlux.roamer.core.RuntimeLog
 import com.eigenlux.roamer.core.Safe
-import com.golda.patchertiktok.DownloadModels
+import com.eigenlux.roamer.media.DownloadModels
 import java.lang.reflect.Constructor
 import java.lang.reflect.Field
 import java.lang.reflect.Method

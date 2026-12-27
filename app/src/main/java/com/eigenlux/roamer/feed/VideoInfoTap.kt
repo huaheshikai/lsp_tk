@@ -7,7 +7,7 @@ import com.eigenlux.roamer.core.Hooks
 import com.eigenlux.roamer.core.I18n
 import com.eigenlux.roamer.core.Prefs
 import com.eigenlux.roamer.core.Reflect
-import com.golda.patchertiktok.DownloadSheet
+import com.eigenlux.roamer.media.DownloadSheet
 import com.golda.patchertiktok.FlagDot
 import com.golda.patchertiktok.RegionCard
 import com.golda.patchertiktok.RegionFlag

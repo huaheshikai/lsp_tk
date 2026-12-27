@@ -2,7 +2,7 @@ package com.eigenlux.roamer.feed
 
 import com.eigenlux.roamer.core.I18n.S
 import com.eigenlux.roamer.core.Reflect
-import com.golda.patchertiktok.DownloadModels
+import com.eigenlux.roamer.media.DownloadModels
 import com.golda.patchertiktok.RegionFlag
 import java.text.DateFormat
 import java.text.NumberFormat

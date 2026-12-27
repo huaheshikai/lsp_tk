@@ -5,6 +5,7 @@ import com.eigenlux.roamer.core.*;
 import com.eigenlux.roamer.privacy.*;
 import com.eigenlux.roamer.feed.*;
 import com.eigenlux.roamer.playback.*;
+import com.eigenlux.roamer.media.*;
 final class StreakEligibility {
     private static final long MILLIS_THRESHOLD = 10_000_000_000L;
 

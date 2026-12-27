@@ -5,6 +5,7 @@ import com.eigenlux.roamer.core.*;
 import com.eigenlux.roamer.privacy.*;
 import com.eigenlux.roamer.feed.*;
 import com.eigenlux.roamer.playback.*;
+import com.eigenlux.roamer.media.*;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;

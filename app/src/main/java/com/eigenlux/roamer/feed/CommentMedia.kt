@@ -23,9 +23,9 @@ import com.eigenlux.roamer.core.Reflect
 import com.eigenlux.roamer.core.RuntimeLog
 import com.eigenlux.roamer.core.Safe
 import com.eigenlux.roamer.playback.AutoScroll
-import com.golda.patchertiktok.DownloadModels
-import com.golda.patchertiktok.DownloadName
-import com.golda.patchertiktok.DownloadsPlus
+import com.eigenlux.roamer.media.DownloadModels
+import com.eigenlux.roamer.media.DownloadName
+import com.eigenlux.roamer.media.DownloadsPlus
 import com.golda.patchertiktok.Glyph
 import com.golda.patchertiktok.HostIcons
 import com.golda.patchertiktok.Touch

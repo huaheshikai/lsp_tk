@@ -15,7 +15,7 @@ import com.eigenlux.roamer.core.Prefs
 import com.eigenlux.roamer.core.Reflect
 import com.eigenlux.roamer.privacy.BioLinks
 import com.eigenlux.roamer.privacy.ExternalLinks
-import com.golda.patchertiktok.DownloadSheet
+import com.eigenlux.roamer.media.DownloadSheet
 import com.golda.patchertiktok.Glyph
 import com.golda.patchertiktok.RegionCard
 import com.golda.patchertiktok.Views

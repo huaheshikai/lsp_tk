@@ -5,6 +5,7 @@ import com.eigenlux.roamer.core.*;
 import com.eigenlux.roamer.privacy.*;
 import com.eigenlux.roamer.feed.*;
 import com.eigenlux.roamer.playback.*;
+import com.eigenlux.roamer.media.*;
 import android.app.Activity;
 import android.util.TypedValue;
 import android.view.Gravity;

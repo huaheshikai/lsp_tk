@@ -5,6 +5,7 @@ import com.eigenlux.roamer.core.*;
 import com.eigenlux.roamer.privacy.*;
 import com.eigenlux.roamer.feed.*;
 import com.eigenlux.roamer.playback.*;
+import com.eigenlux.roamer.media.*;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;

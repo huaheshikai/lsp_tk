@@ -1,6 +1,6 @@
 package com.eigenlux.roamer.playback
 
-import com.golda.patchertiktok.DownloadFormat
+import com.eigenlux.roamer.media.DownloadFormat
 import java.util.Locale
 import java.util.regex.Pattern
 
