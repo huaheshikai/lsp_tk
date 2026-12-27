@@ -6,6 +6,8 @@ import com.eigenlux.roamer.privacy.*;
 import com.eigenlux.roamer.feed.*;
 import com.eigenlux.roamer.playback.*;
 import com.eigenlux.roamer.media.*;
+import com.eigenlux.roamer.chat.*;
+import com.eigenlux.roamer.ablab.*;
 /**
  * Coalesces rapid edits on the UI thread, without delaying switches or navigation.
  * Each field supplies one stable writer, which reads its latest text only when committed.

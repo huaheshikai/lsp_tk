@@ -10,7 +10,7 @@ import android.os.Looper
 import android.os.Process
 import android.os.SystemClock
 import android.widget.Toast
-import com.golda.patchertiktok.AbLab
+import com.eigenlux.roamer.ablab.AbLab
 import kotlin.system.exitProcess
 
 /**

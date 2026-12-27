@@ -6,6 +6,8 @@ import com.eigenlux.roamer.privacy.*;
 import com.eigenlux.roamer.feed.*;
 import com.eigenlux.roamer.playback.*;
 import com.eigenlux.roamer.media.*;
+import com.eigenlux.roamer.chat.*;
+import com.eigenlux.roamer.ablab.*;
 /**
  * Smaller interface switches. The Inbox builds its widgets from injectors that each say whether
  * they are enabled; the stories row above the chats ("skylight") is one of them. Without an account

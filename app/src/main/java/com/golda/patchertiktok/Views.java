@@ -6,6 +6,8 @@ import com.eigenlux.roamer.privacy.*;
 import com.eigenlux.roamer.feed.*;
 import com.eigenlux.roamer.playback.*;
 import com.eigenlux.roamer.media.*;
+import com.eigenlux.roamer.chat.*;
+import com.eigenlux.roamer.ablab.*;
 import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;

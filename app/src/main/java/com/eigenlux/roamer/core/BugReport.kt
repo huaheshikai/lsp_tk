@@ -6,7 +6,7 @@ import android.content.Context
 import android.os.Build
 import android.os.Process
 import com.eigenlux.roamer.BuildConfig
-import com.golda.patchertiktok.AbLab
+import com.eigenlux.roamer.ablab.AbLab
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileWriter

@@ -3,7 +3,7 @@ package com.eigenlux.roamer.feed
 import android.content.Context
 import com.eigenlux.roamer.core.Reflect
 import com.eigenlux.roamer.core.RuntimeLog
-import com.golda.patchertiktok.StreakApi
+import com.eigenlux.roamer.chat.StreakApi
 import java.io.IOException
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method

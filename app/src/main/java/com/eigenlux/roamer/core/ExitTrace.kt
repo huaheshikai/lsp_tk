@@ -1,6 +1,6 @@
 package com.eigenlux.roamer.core
 
-import com.golda.patchertiktok.Tombstone
+import com.eigenlux.roamer.chat.Tombstone
 import java.io.IOException
 import java.io.InputStream
 import java.nio.charset.StandardCharsets

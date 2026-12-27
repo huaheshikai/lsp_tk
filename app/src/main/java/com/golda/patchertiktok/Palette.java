@@ -6,6 +6,8 @@ import com.eigenlux.roamer.privacy.*;
 import com.eigenlux.roamer.feed.*;
 import com.eigenlux.roamer.playback.*;
 import com.eigenlux.roamer.media.*;
+import com.eigenlux.roamer.chat.*;
+import com.eigenlux.roamer.ablab.*;
 /**
  * Colors for the module's own surfaces. {@link #of} matches TikTok's settings screens, for the
  * pieces drawn inside TikTok's panels; {@link #settings} is the module's own monochrome look
