@@ -4,7 +4,7 @@ import com.eigenlux.roamer.core.Hooks
 import com.eigenlux.roamer.core.Prefs
 import com.eigenlux.roamer.core.Reflect
 import com.eigenlux.roamer.core.RuntimeLog
-import com.golda.patchertiktok.StoriesSeen
+import com.eigenlux.roamer.feed.StoriesSeen
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.OutputStream

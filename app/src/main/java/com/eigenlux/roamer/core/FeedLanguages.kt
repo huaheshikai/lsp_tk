@@ -1,6 +1,6 @@
 package com.eigenlux.roamer.core
 
-import com.golda.patchertiktok.CommentTranslatePolicy
+import com.eigenlux.roamer.feed.CommentTranslatePolicy
 import java.util.Collections
 
 /** Languages of the original post, independent of any SIM, uploader or viewer country. */

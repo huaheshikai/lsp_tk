@@ -3,7 +3,7 @@ package com.eigenlux.roamer.core
 import android.content.Context
 import android.content.SharedPreferences
 import com.golda.patchertiktok.AbLab
-import com.golda.patchertiktok.FilterRules
+import com.eigenlux.roamer.feed.FilterRules
 import com.golda.patchertiktok.HoldSpeed
 import org.json.JSONArray
 import org.json.JSONException

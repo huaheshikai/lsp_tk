@@ -3,6 +3,7 @@ package com.golda.patchertiktok;
 
 import com.eigenlux.roamer.core.*;
 import com.eigenlux.roamer.privacy.*;
+import com.eigenlux.roamer.feed.*;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.res.ColorStateList;
@@ -41,7 +42,7 @@ public final class DownloadSheet {
         final boolean best;
         /** A download arrow at the end; off for rows that are not downloads. */
         public boolean arrow = true;
-        android.graphics.drawable.Drawable image;
+        public android.graphics.drawable.Drawable image;
 
         public Row(String title, String detail, Glyph.Kind icon, int tile, boolean best) {
             this.title = title;

@@ -3,6 +3,7 @@ package com.golda.patchertiktok;
 
 import com.eigenlux.roamer.core.*;
 import com.eigenlux.roamer.privacy.*;
+import com.eigenlux.roamer.feed.*;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;

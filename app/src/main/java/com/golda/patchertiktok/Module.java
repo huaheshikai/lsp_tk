@@ -3,6 +3,7 @@ package com.golda.patchertiktok;
 
 import com.eigenlux.roamer.core.*;
 import com.eigenlux.roamer.privacy.*;
+import com.eigenlux.roamer.feed.*;
 import com.eigenlux.roamer.BuildConfig;
 import android.app.Application;
 import android.content.Context;

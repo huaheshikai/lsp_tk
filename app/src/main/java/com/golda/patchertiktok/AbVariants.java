@@ -3,6 +3,7 @@ package com.golda.patchertiktok;
 
 import com.eigenlux.roamer.core.*;
 import com.eigenlux.roamer.privacy.*;
+import com.eigenlux.roamer.feed.*;
 import com.eigenlux.roamer.core.I18n.S;
 
 /** Display names for known TikTok variants. Unknown values always keep the full editor. */
