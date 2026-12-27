@@ -1,33 +1,25 @@
-package com.golda.patchertiktok;
+package com.eigenlux.roamer.core
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
+import com.golda.patchertiktok.LocalizedChoice
+import java.util.Collections
+import java.util.Locale
 
 /** Country → representative carrier, used for the optional region spoof. */
-final class Regions {
-    static final class Region {
-        final String iso;
-        final String operator;
-        final String carrier;
+object Regions {
+    class Region(
+        @JvmField val iso: String,
+        @JvmField val operator: String,
+        @JvmField val carrier: String,
+    ) {
+        fun mcc(): String = operator.substring(0, 3)
 
-        Region(String iso, String operator, String carrier) {
-            this.iso = iso;
-            this.operator = operator;
-            this.carrier = carrier;
-        }
+        fun mnc(): String = operator.substring(3)
 
-        String mcc() { return operator.substring(0, 3); }
-
-        String mnc() { return operator.substring(3); }
-
-        String name(Locale locale) { return new Locale("", iso).getDisplayCountry(locale); }
+        fun name(locale: Locale): String = Locale("", iso).getDisplayCountry(locale)
     }
 
-    // iso:mccmnc:carrier
-    private static final String TABLE =
-            "ad:21303:Andorra Telecom;" +
+    private const val TABLE =
+        "ad:21303:Andorra Telecom;" +
             "ae:42402:Etisalat;" +
             "ag:344920:Flow;" +
             "al:27601:ONE;" +
@@ -217,41 +209,50 @@ final class Regions {
             "yt:64710:SFR;" +
             "za:65501:Vodacom;" +
             "zm:64501:Airtel;" +
-            "zw:64804:Econet;";
+            "zw:64804:Econet;"
 
-    private static volatile List<Region> all;
+    @Volatile
+    private var cachedAll: List<Region>? = null
 
-    private Regions() { }
-
-    static List<Region> all() {
-        List<Region> cached = all;
-        if (cached != null) return cached;
-        List<Region> parsed = new ArrayList<>();
-        for (String entry : TABLE.split(";")) {
-            String[] parts = entry.split(":", 3);
-            if (parts.length == 3) parsed.add(new Region(parts[0], parts[1], parts[2]));
+    @JvmStatic
+    fun all(): List<Region> {
+        cachedAll?.let { return it }
+        val parsed = ArrayList<Region>()
+        for (entry in TABLE.split(";")) {
+            val parts = entry.split(":", limit = 3)
+            if (parts.size == 3) parsed.add(Region(parts[0], parts[1], parts[2]))
         }
-        all = Collections.unmodifiableList(parsed);
-        return all;
+        val frozen = Collections.unmodifiableList(parsed)
+        cachedAll = frozen
+        return frozen
     }
 
-    static List<LocalizedChoice> countries(Locale locale) {
-        List<LocalizedChoice> result = new ArrayList<>(all().size());
-        for (Region region : all()) {
-            result.add(new LocalizedChoice(region.iso, region.name(locale),
-                    "en".equals(locale.getLanguage()) ? null : region.name(Locale.ENGLISH), null));
+    @JvmStatic
+    fun countries(locale: Locale): List<LocalizedChoice> {
+        val list = all()
+        val result = ArrayList<LocalizedChoice>(list.size)
+        for (region in list) {
+            result.add(
+                LocalizedChoice(
+                    region.iso,
+                    region.name(locale),
+                    if (locale.language == "en") null else region.name(Locale.ENGLISH),
+                    null,
+                ),
+            )
         }
-        return LocalizedChoice.sorted(result, locale);
+        return LocalizedChoice.sorted(result, locale)
     }
 
-    static Region find(String iso) {
-        if (iso == null || iso.isEmpty()) return null;
-        for (Region region : all()) if (region.iso.equals(iso)) return region;
-        return null;
+    @JvmStatic
+    fun find(iso: String?): Region? {
+        if (iso.isNullOrEmpty()) return null
+        return all().firstOrNull { it.iso == iso }
     }
 
-    static String normalize(String iso) {
-        String value = iso == null ? "" : iso.trim().toLowerCase(Locale.ROOT);
-        return find(value) == null ? "" : value;
+    @JvmStatic
+    fun normalize(iso: String?): String {
+        val value = iso?.trim()?.lowercase(Locale.ROOT).orEmpty()
+        return if (find(value) == null) "" else value
     }
 }

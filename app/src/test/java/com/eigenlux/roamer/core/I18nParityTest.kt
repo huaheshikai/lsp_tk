@@ -1,4 +1,4 @@
-package com.golda.patchertiktok
+package com.eigenlux.roamer.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

@@ -1,5 +1,7 @@
 package com.golda.patchertiktok;
 
+
+import com.eigenlux.roamer.core.*;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -31,7 +33,7 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.golda.patchertiktok.I18n.S;
+import com.eigenlux.roamer.core.I18n.S;
 
 import java.util.Locale;
 

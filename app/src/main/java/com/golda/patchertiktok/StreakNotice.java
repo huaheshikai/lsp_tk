@@ -1,5 +1,7 @@
 package com.golda.patchertiktok;
 
+
+import com.eigenlux.roamer.core.*;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -8,7 +10,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 
-import com.golda.patchertiktok.I18n.S;
+import com.eigenlux.roamer.core.I18n.S;
 
 /** Tells the user when TikTok did not accept an automatic streak. Posted as TikTok's own notification. */
 final class StreakNotice {

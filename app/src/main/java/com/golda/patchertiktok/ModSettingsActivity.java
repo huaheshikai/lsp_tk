@@ -1,5 +1,7 @@
 package com.golda.patchertiktok;
 
+
+import com.eigenlux.roamer.core.*;
 import com.eigenlux.roamer.BuildConfig;
 import android.animation.ValueAnimator;
 import android.app.Activity;
@@ -40,7 +42,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import com.golda.patchertiktok.I18n.S;
+import com.eigenlux.roamer.core.I18n.S;
 
 /**
  * The module's settings screen. TikTok starts its own settings activity with

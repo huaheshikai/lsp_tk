@@ -1,5 +1,7 @@
 package com.golda.patchertiktok;
 
+
+import com.eigenlux.roamer.core.*;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.telephony.TelephonyManager;

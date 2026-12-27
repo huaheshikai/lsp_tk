@@ -1,5 +1,7 @@
 package com.golda.patchertiktok;
 
+
+import com.eigenlux.roamer.core.*;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

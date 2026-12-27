@@ -1,5 +1,7 @@
 package com.golda.patchertiktok;
 
+
+import com.eigenlux.roamer.core.*;
 import android.app.Activity;
 import android.graphics.Rect;
 import android.text.TextUtils;
@@ -9,7 +11,7 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.golda.patchertiktok.I18n.S;
+import com.eigenlux.roamer.core.I18n.S;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;

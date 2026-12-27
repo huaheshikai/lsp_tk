@@ -1,5 +1,7 @@
 package com.golda.patchertiktok;
 
+
+import com.eigenlux.roamer.core.*;
 /** When a looping video counts as finished, kept apart from Android classes for tests. */
 final class AutoScrollPolicy {
     private AutoScrollPolicy() { }

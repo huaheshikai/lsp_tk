@@ -1,5 +1,7 @@
 package com.golda.patchertiktok;
 
+
+import com.eigenlux.roamer.core.*;
 /**
  * Coalesces rapid edits on the UI thread, without delaying switches or navigation.
  * Each field supplies one stable writer, which reads its latest text only when committed.
