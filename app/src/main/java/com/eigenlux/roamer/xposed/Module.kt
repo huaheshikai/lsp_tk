@@ -38,7 +38,6 @@ import com.eigenlux.roamer.feed.DoubleTapLike
 import com.eigenlux.roamer.feed.ExactCounts
 import com.eigenlux.roamer.feed.ExactTime
 import com.eigenlux.roamer.feed.FeedFilter
-import com.eigenlux.roamer.feed.LiveButton
 import com.eigenlux.roamer.feed.ProfileCopy
 import com.eigenlux.roamer.feed.QuickRepostGuard
 import com.eigenlux.roamer.feed.RenderedAdSkip
@@ -50,13 +49,14 @@ import com.eigenlux.roamer.media.Downloads
 import com.eigenlux.roamer.media.DownloadsPlus
 import com.eigenlux.roamer.media.HdUpload
 import com.eigenlux.roamer.media.LiveRecord
-import com.eigenlux.roamer.media.OfflineMore
 import com.eigenlux.roamer.media.PhotoQuality
 import com.eigenlux.roamer.media.StoryDownload
 import com.eigenlux.roamer.playback.AutoScroll
 import com.eigenlux.roamer.playback.Brightness
 import com.eigenlux.roamer.playback.CleanScreen
 import com.eigenlux.roamer.playback.HoldSpeed
+import com.eigenlux.roamer.playback.LiveButton
+import com.eigenlux.roamer.playback.OfflineMore
 import com.eigenlux.roamer.playback.Overlay
 import com.eigenlux.roamer.playback.PlaybackQuality
 import com.eigenlux.roamer.playback.PlaybackSpeed
