@@ -36,7 +36,7 @@ final class PhotoQuality {
                 Class<?>[] p = method.getParameterTypes();
                 if (!Modifier.isStatic(method.getModifiers()) || p.length == 0 || p[0] != info) continue;
                 Hooks.hook(method, new Hooks.Hook() {
-                    @Override protected void before(Hooks.Call param) {
+                    @Override public void before(Hooks.Call param) {
                         if (Prefs.on(Prefs.PHOTO_BEST)) upgrade(param.args[0]);
                     }
                 });

@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-final class RegionCard {
+public final class RegionCard {
     private static final String SOURCE = "com.golda.patchertiktok.regionSource";
     private static final String TAP = "com.golda.patchertiktok.regionTap";
 
@@ -62,7 +62,7 @@ final class RegionCard {
         }
     }
 
-    static void attach(TextView label, String region, Object user, Object aweme, Object comment) {
+    public static void attach(TextView label, String region, Object user, Object aweme, Object comment) {
         if (label == null) return;
         if (code(region) == null || !Prefs.on(Prefs.REGION_DETAILS)) {
             clear(label);
@@ -72,7 +72,7 @@ final class RegionCard {
         listen(label);
     }
 
-    static void clear(TextView label) {
+    public static void clear(TextView label) {
         if (Hooks.getExtra(label, SOURCE) != null) Hooks.setExtra(label, SOURCE, null);
     }
 
@@ -247,7 +247,7 @@ final class RegionCard {
                 DownloadSheet.VIDEO_TILE, flag, title));
     }
 
-    static void copy(Context context, String value) {
+    public static void copy(Context context, String value) {
         ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboard == null || value == null) return;
         clipboard.setPrimaryClip(ClipData.newPlainText("TiktokPatchXposed", value));

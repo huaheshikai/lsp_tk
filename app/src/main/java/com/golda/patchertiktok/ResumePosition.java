@@ -60,7 +60,7 @@ final class ResumePosition {
         for (Method method : Reflect.methods(panelType)) {
             if (!"onRenderFirstFrame".equals(method.getName()) || method.getReturnType() != void.class) continue;
             Hooks.hook(method, new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     if (Prefs.on(Prefs.RESUME_POSITION)) started(param.thisObject);
                 }
             });

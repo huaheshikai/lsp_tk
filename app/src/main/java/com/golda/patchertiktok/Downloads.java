@@ -27,7 +27,7 @@ final class Downloads {
 
     private static void override(Class<?> type, String method, String key, int value) {
         Hooks.hookAll(type, method, new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (Prefs.on(key)) param.setResult(value);
             }
         });
@@ -35,19 +35,19 @@ final class Downloads {
 
     private static void installScreenshots() {
         Hooks.findAndHook(Window.class, "setFlags", int.class, int.class, new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 if (!Prefs.on(Prefs.SCREENSHOTS)) return;
                 param.args[0] = (Integer) param.args[0] & ~WindowManager.LayoutParams.FLAG_SECURE;
             }
         });
         Hooks.findAndHook(SurfaceView.class, "setSecure", boolean.class, new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 if (Prefs.on(Prefs.SCREENSHOTS)) param.args[0] = false;
             }
         });
         // Dialogs, popups and pages that pass whole window parameters instead of single flags.
         Hooks.Hook parameters = new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 if (!Prefs.on(Prefs.SCREENSHOTS)) return;
                 for (Object arg : param.args) {
                     if (arg instanceof WindowManager.LayoutParams) {
@@ -64,7 +64,7 @@ final class Downloads {
         }
         // Screens that blank themselves in the recent apps.
         Hooks.hookAll(android.app.Activity.class, "setRecentsScreenshotEnabled", new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 if (Prefs.on(Prefs.SCREENSHOTS)) param.args[0] = true;
             }
         });

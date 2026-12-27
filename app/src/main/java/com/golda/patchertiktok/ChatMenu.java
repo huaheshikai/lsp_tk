@@ -67,7 +67,7 @@ final class ChatMenu {
         templateGetter.setAccessible(true);
         // Every bind passes through a one-object method; the cell's view is remembered with it.
         Hooks.Hook remember = new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 Object view = Reflect.call(param.thisObject, "getContainerView");
                 if (view instanceof View) SLOTS.put((View) view, param.thisObject);
             }
@@ -85,7 +85,7 @@ final class ChatMenu {
         for (Method method : Reflect.methods(press)) {
             if (method.getParameterTypes().length != 1 || method.getReturnType() != void.class || method.isBridge()) continue;
             Hooks.hook(method, new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     if (Prefs.on(Prefs.CHAT_STICKER) || Prefs.on(Prefs.GHOST_READ) || Prefs.on(Prefs.MESSAGE_LINKS))
                         pressed(param.args[0]);
                 }

@@ -74,7 +74,7 @@ final class ReadReceipts {
             return 0;
         }
         return Hooks.hookConstructors(type, new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) throws IllegalAccessException {
+            @Override public void after(Hooks.Call param) throws IllegalAccessException {
                 if (!Prefs.on(Prefs.GHOST_READ) || !Prefs.on(Prefs.READ_ON_REPLY)) return;
                 String id = string(conversation.get(param.thisObject));
                 if (!unsent(id)) return;
@@ -134,7 +134,7 @@ final class ReadReceipts {
     }
 
     private static final Hooks.Hook BUILD = new Hooks.Hook() {
-        @Override protected void after(Hooks.Call param) {
+        @Override public void after(Hooks.Call param) {
             if (!Prefs.on(Prefs.GHOST_READ) || param.getResult() == null) return;
             synchronized (BUILT) {
                 BUILT.addFirst(new Object[]{param.getResult(), param.args[0]});
@@ -146,7 +146,7 @@ final class ReadReceipts {
 
     /** The sending step: answered as sent, the chat remembered for "Mark as read". */
     private static final Hooks.Hook SEND = new Hooks.Hook() {
-        @Override protected void before(Hooks.Call param) {
+        @Override public void before(Hooks.Call param) {
             if (!Prefs.on(Prefs.GHOST_READ) || SENDING.get() != null) return;
             Object chat = builtFrom(param.args[0]);
             String id = chat == null ? null : string(Reflect.call(chat, "getConversationId"));
@@ -170,7 +170,7 @@ final class ReadReceipts {
             if (Modifier.isStatic(method.getModifiers()) || method.getReturnType() != void.class) continue;
             if (p.length == 4 && p[0] == int.class && p[1] == body && p[2] == String.class && p[3] == int.class) {
                 Hooks.hook(method, new Hooks.Hook() {
-                    @Override protected void before(Hooks.Call param) {
+                    @Override public void before(Hooks.Call param) {
                         if (Prefs.on(Prefs.GHOST_READ) && SENDING.get() == null) param.setResult(null);
                     }
                 });

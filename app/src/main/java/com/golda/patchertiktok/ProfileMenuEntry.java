@@ -44,7 +44,7 @@ final class ProfileMenuEntry {
             return;
         }
         Hooks.findAndHook(fragment, "onViewCreated", View.class, Bundle.class, new Hooks.Hook() {
-            @Override protected void after(Hooks.Call call) {
+            @Override public void after(Hooks.Call call) {
                 if (call.hasThrowable() || !(call.args[0] instanceof View)) return;
                 View root = (View) call.args[0];
                 WeakReference<Object> owner = new WeakReference<>(call.thisObject);
@@ -53,7 +53,7 @@ final class ProfileMenuEntry {
         });
         // Some installations populate the menu lazily, or replace its sections on a refresh.
         Hooks.hookAll(fragment, "onNodeShow", new Hooks.Hook() {
-            @Override protected void after(Hooks.Call call) {
+            @Override public void after(Hooks.Call call) {
                 Object root = Reflect.call(call.thisObject, "getView");
                 WeakReference<Object> owner = new WeakReference<>(call.thisObject);
                 if (root instanceof View) ((View) root).post(Safe.run("profile menu", () -> watch((View) root, owner)));

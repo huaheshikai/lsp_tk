@@ -98,12 +98,12 @@ final class LiveRecord {
             Class<?> type = Hooks.findClass(name, loader);
             if (type == null) continue;
             hooks += Hooks.hookAll(type, "getStreamData", new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     if (Prefs.on(Prefs.LIVE_RECORD)) seen(param.getResult());
                 }
             });
             hooks += Hooks.hookAll(type, "setStreamData", new Hooks.Hook() {
-                @Override protected void before(Hooks.Call param) {
+                @Override public void before(Hooks.Call param) {
                     if (Prefs.on(Prefs.LIVE_RECORD) && param.args.length == 1) seen(param.args[0]);
                 }
             });
@@ -111,7 +111,7 @@ final class LiveRecord {
         if (hooks == 0) RuntimeLog.log("LIVE record: stream model not found, reading rooms only");
         Class<?> room = Hooks.findClass(ROOM_MODEL, loader);
         int rooms = room == null ? 0 : Hooks.hookConstructors(room, new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (!Prefs.on(Prefs.LIVE_RECORD)) return;
                 synchronized (ROOMS) {
                     ROOMS.put(param.thisObject, Boolean.TRUE);
@@ -119,13 +119,13 @@ final class LiveRecord {
             }
         });
         Hooks.findAndHook(Activity.class, "onResume", new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 Activity activity = (Activity) param.thisObject;
                 if (ROOM.equals(activity.getClass().getName()) && Build.VERSION.SDK_INT >= 29) attach(activity);
             }
         });
         Hooks.findAndHook(Activity.class, "onDestroy", new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 Recorder active = recorder;
                 if (active != null && active.owner.get() == param.thisObject) active.stop();
             }

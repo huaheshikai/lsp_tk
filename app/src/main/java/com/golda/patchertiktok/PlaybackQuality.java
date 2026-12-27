@@ -44,7 +44,7 @@ final class PlaybackQuality {
                 Class<?>[] p = method.getParameterTypes();
                 if (!method.getName().equals("setBitRate") || p.length != 1 || p[0] != List.class) continue;
                 Hooks.hook(method, new Hooks.Hook() {
-                    @Override protected void before(Hooks.Call param) {
+                    @Override public void before(Hooks.Call param) {
                         if (param.args[0] instanceof List) param.args[0] = choose((List<?>) param.args[0]);
                     }
                 });
@@ -57,7 +57,7 @@ final class PlaybackQuality {
             for (Method method : Reflect.methods(config)) {
                 if (!method.getName().equals("isForceHdrOff") || method.getReturnType() != boolean.class) continue;
                 Hooks.hook(method, new Hooks.Hook() {
-                    @Override protected void after(Hooks.Call param) {
+                    @Override public void after(Hooks.Call param) {
                         if (Prefs.on(Prefs.NO_HDR)) param.setResult(true);
                     }
                 });

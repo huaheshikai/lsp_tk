@@ -42,7 +42,7 @@ final class StreakSentCheck {
             Class<?> event = Hooks.findClass(name, loader);
             if (event == null) continue;
             hooks += Hooks.hookConstructors(event, new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     for (Object arg : param.args) {
                         if (arg instanceof Boolean) {
                             if ((Boolean) arg) lastPull = SystemClock.elapsedRealtime();

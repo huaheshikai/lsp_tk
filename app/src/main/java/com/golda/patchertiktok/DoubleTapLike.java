@@ -35,7 +35,7 @@ final class DoubleTapLike {
                         || Modifier.isStatic(method.getModifiers()) || Modifier.isAbstract(method.getModifiers())) continue;
                 boolean supported = path != null && motionGesture(method);
                 if (Hooks.tryHook(method, new Hooks.Hook() {
-                    @Override protected void before(Hooks.Call call) {
+                    @Override public void before(Hooks.Call call) {
                         dispatch(call, Prefs.doubleTapAction(), supported
                                 ? () -> comments.open(call.thisObject, path) : null);
                     }

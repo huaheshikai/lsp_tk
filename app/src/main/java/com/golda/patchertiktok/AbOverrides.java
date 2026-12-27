@@ -174,7 +174,7 @@ final class AbOverrides {
             if (objectGetter && !lab) continue;
             try {
                 Hooks.hook(method, new Hooks.Hook() {
-                    @Override protected void after(Hooks.Call param) {
+                    @Override public void after(Hooks.Call param) {
                         if (param.hasThrowable()) return;
                         Object rawName = param.args[key];
                         if (!(rawName instanceof String)) return;

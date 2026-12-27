@@ -54,13 +54,13 @@ public final class StoriesSeen {
             return;
         }
         int hooks = Hooks.hookAll(user, "getAllStoryMetadata", new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 correct(param.getResult());
             }
         });
         // The status cache versions every update it stores, also ones that never pass the getter.
         hooks += Hooks.hookAll(metadata, "version", new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 correct(param.thisObject);
             }
         });

@@ -34,7 +34,7 @@ final class CompactCommentMenu {
         Source source = source(fragment, model);
         if (bind == null || source == null) return;
         boolean hooked = Hooks.tryHook(bind, new Hooks.Hook() {
-            @Override protected void before(Hooks.Call call) {
+            @Override public void before(Hooks.Call call) {
                 if (!Prefs.on(Prefs.COMMENT_ACTIONS) && !Prefs.on(Prefs.COMMENT_MEDIA)) return;
                 if (!(call.args[0] instanceof List)) return;
                 List<?> original = (List<?>) call.args[0];

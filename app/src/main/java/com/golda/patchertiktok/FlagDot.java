@@ -12,14 +12,14 @@ import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 
 /** A country flag cropped to a small circle: the flag emoji drawn oversized and clipped. */
-final class FlagDot extends Drawable {
+public final class FlagDot extends Drawable {
     private String emoji;
     private final int size;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path circle = new Path();
     private final float baselineOffset;
 
-    FlagDot(String emoji, int size) {
+    public FlagDot(String emoji, int size) {
         this.emoji = emoji;
         this.size = size;
         // Emoji flags are wider than tall and have a margin; this size makes the flag cover the circle.

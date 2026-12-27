@@ -11,13 +11,13 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 /** Small view lookups shared by the features that add to TikTok's own screens. */
-final class Views {
+public final class Views {
     private static final String RECYCLER = "androidx.recyclerview.widget.RecyclerView";
 
     private Views() { }
 
     /** The activity behind a context, through its wrappers. */
-    static Activity activity(Context context) {
+    public static Activity activity(Context context) {
         for (int depth = 0; context != null && depth < 10; depth++) {
             if (context instanceof Activity) return (Activity) context;
             if (!(context instanceof ContextWrapper)) return null;
@@ -27,7 +27,7 @@ final class Views {
     }
 
     /** TikTok's lists are AndroidX RecyclerViews, often subclassed. */
-    static boolean isRecycler(View view) {
+    public static boolean isRecycler(View view) {
         for (Class<?> type = view.getClass(); type != null && type != View.class; type = type.getSuperclass()) {
             if (RECYCLER.equals(type.getName())) return true;
         }
@@ -35,7 +35,7 @@ final class Views {
     }
 
     /** The first text view with text, depth first. */
-    static TextView firstText(View view) {
+    public static TextView firstText(View view) {
         if (view instanceof TextView && ((TextView) view).getText().length() > 0) return (TextView) view;
         if (!(view instanceof ViewGroup)) return null;
         ViewGroup group = (ViewGroup) view;

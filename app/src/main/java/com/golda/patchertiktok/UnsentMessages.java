@@ -61,14 +61,14 @@ final class UnsentMessages {
 
         // Both run on every bind: the switch and TikTok's own answer are checked before anything costly.
         int hooks = Hooks.hookAll(model, "isRecalled", new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (Prefs.on(Prefs.KEEP_UNSENT) && Boolean.TRUE.equals(param.getResult()) && kept(param.thisObject)) {
                     param.setResult(false);
                 }
             }
         });
         Hooks.hook(status, new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (!Prefs.on(Prefs.KEEP_UNSENT)) return;
                 Object result = param.getResult();
                 if (result instanceof Enum && "RECALLED".equals(((Enum<?>) result).name()) && kept(param.thisObject)) {
@@ -77,7 +77,7 @@ final class UnsentMessages {
             }
         });
         Hooks.Hook keepContent = new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 // A message being built has no text yet, so kept() is false and the stack is never walked.
                 if (Prefs.on(Prefs.KEEP_UNSENT) && !RECALLERS.isEmpty() && kept(param.thisObject) && fromRecall()) {
                     param.setResult(null);
@@ -105,7 +105,7 @@ final class UnsentMessages {
         Class<?> table = name == null || name.isEmpty() ? null : Hooks.findClass(name, loader);
         if (table == null) return 0;
         Hooks.Hook keepRows = new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 Object uuid = param.args[0];
                 if (Prefs.on(Prefs.KEEP_UNSENT) && uuid instanceof String && KEPT.contains(uuid) && fromRecall()) {
                     param.setResult(null);

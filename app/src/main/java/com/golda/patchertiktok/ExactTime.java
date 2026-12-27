@@ -68,7 +68,7 @@ final class ExactTime {
         int installedHelpers = 0;
         for (Method helper : helpers) {
             if (Hooks.tryHook(helper, new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     if (SCOPE.get()[0] == 0 || !Prefs.on(Prefs.EXACT_TIME) || !(param.args[0] instanceof Long)) return;
                     long millis = (Long) param.args[0];
                     if (millis >= EARLIEST && millis < System.currentTimeMillis() + 86_400_000L) param.setResult(format(millis));
@@ -100,8 +100,8 @@ final class ExactTime {
 
     private static int scope(Method method) {
         return Hooks.tryHook(method, new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) { SCOPE.get()[0]++; }
-            @Override protected void after(Hooks.Call param) { SCOPE.get()[0]--; }
+            @Override public void before(Hooks.Call param) { SCOPE.get()[0]++; }
+            @Override public void after(Hooks.Call param) { SCOPE.get()[0]--; }
         }) ? 1 : 0;
     }
 
@@ -125,17 +125,17 @@ final class ExactTime {
             Class<?>[] p = method.getParameterTypes();
             if (!method.getName().equals("paramSync2StateAccept") || p.length != 2 || p[1] != item) continue;
             if (Hooks.tryHook(method, new Hooks.Hook() {
-                @Override protected void before(Hooks.Call param) {
+                @Override public void before(Hooks.Call param) {
                     Object created = Prefs.on(Prefs.EXACT_TIME)
                             ? Reflect.call(Reflect.call(param.args[1], "getAweme"), "getCreateTime") : null;
                     POST.get()[0] = FeedDate.millis(created, System.currentTimeMillis());
                 }
-                @Override protected void after(Hooks.Call param) { POST.get()[0] = 0; }
+                @Override public void after(Hooks.Call param) { POST.get()[0] = 0; }
             })) hooks++;
         }
         if (hooks == 0) return 0;
         return Hooks.tryHook(prefix, new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 long millis = POST.get()[0];
                 Object shown = param.getResult();
                 if (millis == 0 || !Prefs.on(Prefs.EXACT_TIME) || !(shown instanceof String) || ((String) shown).isEmpty()) return;
@@ -220,7 +220,7 @@ final class ExactTime {
             final boolean fixedIndex = exactState != null;
             ThreadLocal<FeedDate.Bind> binding = new ThreadLocal<>();
             if (!Hooks.tryHook(state, new Hooks.Hook() {
-                @Override protected void before(Hooks.Call call) {
+                @Override public void before(Hooks.Call call) {
                     FeedDate.Bind bind = binding.get();
                     Object post = bind == null ? null : bind.datedPost();
                     if (post == null) return;
@@ -237,13 +237,13 @@ final class ExactTime {
                 }
             })) return 0;
             if (!Hooks.tryHook(scheduled, new Hooks.Hook() {
-                @Override protected void after(Hooks.Call call) {
+                @Override public void after(Hooks.Call call) {
                     FeedDate.Bind bind = binding.get();
                     if (bind != null) bind.scheduled(call.args[0], call.getResult());
                 }
             })) return 0;
             if (!Hooks.tryHook(method, new Hooks.Hook() {
-                @Override protected void before(Hooks.Call call) {
+                @Override public void before(Hooks.Call call) {
                     FeedDate.Bind parent = binding.get();
                     boolean enabled = Prefs.on(Prefs.EXACT_TIME) || Prefs.on(Prefs.AUTHOR_REGION);
                     if (enabled || parent != null) {
@@ -251,7 +251,7 @@ final class ExactTime {
                         binding.set(new FeedDate.Bind(parent, post));
                     }
                 }
-                @Override protected void after(Hooks.Call call) {
+                @Override public void after(Hooks.Call call) {
                     FeedDate.Bind bind = binding.get();
                     if (bind == null) return;
                     if (bind.parent == null) binding.remove();

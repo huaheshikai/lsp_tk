@@ -50,7 +50,7 @@ public final class DownloadsPlus {
     private DownloadsPlus() { }
 
     /** Call once in TikTok's main process while {@link Discovery} is open, even when toggles are off. */
-    static void install(ClassLoader loader) {
+    public static void install(ClassLoader loader) {
         if (loader == null || !INSTALLED.compareAndSet(false, true)) return;
         discover(loader);
     }
@@ -123,7 +123,7 @@ public final class DownloadsPlus {
         Field model = modelField(action.getDeclaringClass(), aweme);
         try {
             Hooks.hook(action, new Hooks.Hook() {
-                @Override protected void before(Hooks.Call call) {
+                @Override public void before(Hooks.Call call) {
                     if (!videoDownloads && !saveAllPhotos || ORIGINAL.get() != null) return;
                     try {
                         if (Looper.myLooper() != Looper.getMainLooper()) return;
@@ -199,7 +199,7 @@ public final class DownloadsPlus {
      * The download sheet for a post that has no TikTok download action, such as a story. Returns
      * false when the post has nothing to save; {@code dismissed} runs when the sheet closes.
      */
-    static boolean offer(Activity activity, Object post, Runnable dismissed) {
+    public static boolean offer(Activity activity, Object post, Runnable dismissed) {
         String id = text(Reflect.call(post, "getAid"));
         if (id == null || id.isEmpty() || "null".equals(id) || ACTIVE.contains(id)) return false;
         return show(activity, post, id, !DownloadModels.photoImages(post).isEmpty(), null, dismissed);
@@ -266,11 +266,11 @@ public final class DownloadsPlus {
     }
 
     /** Saves media found elsewhere (comment stickers and photos) through the same queue. */
-    static boolean save(Context context, String id, List<DownloadModels.Item> items) {
+    public static boolean save(Context context, String id, List<DownloadModels.Item> items) {
         return save(context, new DownloadName.Info(null, null, id, 0), items);
     }
 
-    static boolean save(Context context, DownloadName.Info info, List<DownloadModels.Item> items) {
+    public static boolean save(Context context, DownloadName.Info info, List<DownloadModels.Item> items) {
         String key = "media:" + info.id;
         if (items.isEmpty() || !ACTIVE.add(key)) return false;
         boolean submitted = false;
@@ -282,18 +282,18 @@ public final class DownloadsPlus {
         }
     }
 
-    static DownloadName.Info info(Object post, String id) {
+    public static DownloadName.Info info(Object post, String id) {
         Object author = Reflect.call(post, "getAuthor");
         Object created = Reflect.call(post, "getCreateTime");
         return new DownloadName.Info(text(Reflect.call(author, "getUniqueId")), text(Reflect.call(author, "getNickname")),
                 id, millis(created));
     }
 
-    static String text(Object value) {
+    public static String text(Object value) {
         return value == null ? null : String.valueOf(value);
     }
 
-    static long millis(Object created) {
+    public static long millis(Object created) {
         if (!(created instanceof Number)) return 0;
         long value = ((Number) created).longValue();
         return value > 100_000_000_000L ? value : value * 1000L;

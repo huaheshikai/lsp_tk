@@ -34,11 +34,11 @@ final class Seekbar {
                 if (method.getName().equals(parts[1]) && method.getReturnType() == boolean.class
                         && p.length == 1 && p[0] == aweme) {
                     Hooks.hook(method, new Hooks.Hook() {
-                        @Override protected void before(Hooks.Call param) {
+                        @Override public void before(Hooks.Call param) {
                             REASON.set(null);
                         }
 
-                        @Override protected void after(Hooks.Call param) {
+                        @Override public void after(Hooks.Call param) {
                             String reason = REASON.get();
                             REASON.remove();
                             if (Prefs.on(Prefs.SEEKBAR) && !Boolean.TRUE.equals(param.getResult())
@@ -56,7 +56,7 @@ final class Seekbar {
             // The controller's only (boolean) -> int method picks the bar's show type for a clip.
             if (shortMethods.size() == 1) {
                 Hooks.hook(shortMethods.get(0), new Hooks.Hook() {
-                    @Override protected void after(Hooks.Call param) {
+                    @Override public void after(Hooks.Call param) {
                         if (Prefs.on(Prefs.SEEKBAR) && param.getResult() instanceof Integer) {
                             param.setResult(SeekbarPolicy.normalizeShowType((Integer) param.getResult()));
                         }
@@ -82,7 +82,7 @@ final class Seekbar {
                 if (!method.getName().equals(target[1]) || method.getReturnType() != void.class
                         || p.length == 0 || p[0] != String.class) continue;
                 Hooks.hook(method, new Hooks.Hook() {
-                    @Override protected void before(Hooks.Call param) {
+                    @Override public void before(Hooks.Call param) {
                         if (param.args[0] instanceof String && ((String) param.args[0]).startsWith("can not show seekbar")) {
                             REASON.set((String) param.args[0]);
                         }
@@ -110,7 +110,7 @@ final class Seekbar {
                 if (!"setSeekBarShowType".equals(method.getName()) || p.length != 1 || p[0] != int.class
                         || hooked.contains(method)) continue;
                 Hooks.hook(method, new Hooks.Hook() {
-                    @Override protected void before(Hooks.Call param) {
+                    @Override public void before(Hooks.Call param) {
                         if (Prefs.on(Prefs.SEEKBAR) && param.args[0] instanceof Integer) {
                             param.args[0] = SeekbarPolicy.normalizeShowType((Integer) param.args[0]);
                         }

@@ -65,7 +65,7 @@ final class NavigationBars {
         Method method = factory(node);
         if (method == null) return false;
         return Hooks.tryHook(method, new Hooks.Hook() {
-            @Override protected void after(Hooks.Call call) {
+            @Override public void after(Hooks.Call call) {
                 if (!(call.getResult() instanceof View)) return;
                 View view = (View) call.getResult();
                 Kind kind = bottomKind(Reflect.call(call.thisObject, "tag"));
@@ -89,7 +89,7 @@ final class NavigationBars {
             if (args.length != 2 || !HorizontalScrollView.class.isAssignableFrom(args[0])
                     || args[1] != FrameLayout.class) continue;
             return Hooks.tryHook(constructor, new Hooks.Hook() {
-                @Override protected void after(Hooks.Call call) {
+                @Override public void after(Hooks.Call call) {
                     if (!(call.args[0] instanceof HorizontalScrollView)) return;
                     View strip = (View) call.args[0];
                     onMain(() -> LIVE.bindStrip(strip));

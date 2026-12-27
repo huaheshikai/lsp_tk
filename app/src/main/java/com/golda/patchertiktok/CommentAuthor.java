@@ -58,7 +58,7 @@ final class CommentAuthor {
             List<String> calls = Discovery.invokedBy(cell.getName(), method.getName());
             if (!calls.contains(POWER_CELL + "#onBindItemView") || !calls.contains(COMMENT + "#getCommentLanguage")) continue;
             Hooks.hook(method, new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     if (Prefs.on(Prefs.AUTHOR_REGION) || Prefs.on(Prefs.COMMENT_HANDLE)) bound(param.thisObject);
                 }
             });

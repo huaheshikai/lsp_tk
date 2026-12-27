@@ -58,7 +58,7 @@ final class DoubleTapComments {
             DoubleTapComments result = new DoubleTapComments(item, click);
             Method created = type.getDeclaredMethod("onViewCreated", View.class);
             return Hooks.tryHook(created, new Hooks.Hook() {
-                @Override protected void after(Hooks.Call call) {
+                @Override public void after(Hooks.Call call) {
                     if (!call.hasThrowable()) result.track(call.thisObject);
                 }
             }) ? result : null;

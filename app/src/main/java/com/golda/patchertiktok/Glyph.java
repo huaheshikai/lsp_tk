@@ -12,15 +12,15 @@ import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 
 /** Menu silhouettes and controls share a 24-unit grid. Build paths once per drawable. */
-final class Glyph extends Drawable {
-    enum Kind { BACK, CHEVRON, EXPAND, COLLAPSE, CHECK, SEARCH, FEED, PLAY, PALETTE, DOWNLOAD, COMMENT, GLOBE, GHOST, FLAME, ACCOUNT, INFO, INFO_FILLED, NOTE, IMAGE, SCROLL, FLASK, TEXT, TUNE, CLOSE, PLUS, RESET, BOOKMARK, BOOKMARK_FILLED }
+public final class Glyph extends Drawable {
+    public enum Kind { BACK, CHEVRON, EXPAND, COLLAPSE, CHECK, SEARCH, FEED, PLAY, PALETTE, DOWNLOAD, COMMENT, GLOBE, GHOST, FLAME, ACCOUNT, INFO, INFO_FILLED, NOTE, IMAGE, SCROLL, FLASK, TEXT, TUNE, CLOSE, PLUS, RESET, BOOKMARK, BOOKMARK_FILLED }
 
     private final Kind kind;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
     private final int size;
 
-    Glyph(Kind kind, int color, int sizePx) {
+    public Glyph(Kind kind, int color, int sizePx) {
         this(kind, color, sizePx, false);
     }
 
@@ -36,7 +36,7 @@ final class Glyph extends Drawable {
     }
 
     /** Filled category silhouettes for hosts missing the matching scalable icon. */
-    static Glyph category(Kind kind, int color, int sizePx) {
+    public static Glyph category(Kind kind, int color, int sizePx) {
         return new Glyph(kind, color, sizePx, true);
     }
 

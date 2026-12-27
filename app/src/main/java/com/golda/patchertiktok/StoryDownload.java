@@ -45,7 +45,7 @@ final class StoryDownload {
             // Pause and resume are the monitor's plain void methods; the pause is the one that runs
             // while the finger is still on the story.
             Hooks.hook(method, new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     if (!Prefs.on(Prefs.STORY_DOWNLOAD) || open || !Touch.pressing()) return;
                     Object component = param.thisObject;
                     MAIN.postDelayed(Safe.run("story download", () -> held(component)), EXTRA_HOLD_MS);

@@ -11,8 +11,8 @@ import java.util.List;
 import java.util.Map;
 
 /** Snapshots readable TikTok models without changing playback or download addresses. */
-final class DownloadModels {
-    static final class Item {
+public final class DownloadModels {
+    public static final class Item {
         final DownloadFormat.Kind kind;
         final List<String> urls;
         final int width;
@@ -58,7 +58,7 @@ final class DownloadModels {
 
     private DownloadModels() { }
 
-    static List<Item> videos(Object aweme) {
+    public static List<Item> videos(Object aweme) {
         Object video = Reflect.call(aweme, "getVideo");
         Map<String, Item> choices = new LinkedHashMap<>();
         long duration = number(Reflect.call(video, "getDuration"));
@@ -88,7 +88,7 @@ final class DownloadModels {
         return sorted;
     }
 
-    static Item audio(Object aweme) {
+    public static Item audio(Object aweme) {
         Object address = Reflect.call(Reflect.call(aweme, "getMusic"), "getPlayUrl");
         // Some tracks expose several encodings of the same sound. Prefer a direct MP3 when
         // offered, preserving all fallback URLs, signatures and order within each group. The
@@ -116,7 +116,7 @@ final class DownloadModels {
         return false;
     }
 
-    static List<?> photoImages(Object aweme) {
+    public static List<?> photoImages(Object aweme) {
         Object info = Reflect.call(aweme, "getPhotoModeImageInfo");
         List<?> images = list(Reflect.call(info, "getImageList"));
         if (images.isEmpty()) images = list(Reflect.call(info, "getPhotoModeImageList"));
@@ -125,7 +125,7 @@ final class DownloadModels {
     }
 
     /** All-or-nothing preflight: an absent URL leaves TikTok's original action available. */
-    static List<Item> photos(List<?> images) {
+    public static List<Item> photos(List<?> images) {
         List<Item> result = new ArrayList<>();
         for (Object image : images) {
             Item best = item(DownloadFormat.Kind.PHOTO, photoAddress(image), 0, 0, 0, 0, false);
@@ -147,7 +147,7 @@ final class DownloadModels {
     }
 
     /** One picture at {@code address} (an address model), or null without a usable URL. */
-    static Item picture(Object address) {
+    public static Item picture(Object address) {
         return address == null ? null : item(DownloadFormat.Kind.PHOTO, address, 0, 0, 0, 0, false);
     }
 
@@ -160,7 +160,7 @@ final class DownloadModels {
      * The address of one carousel picture. Named fields come first; when TikTok renames them, the
      * largest address-like field that is not a thumbnail or a translated copy is taken.
      */
-    static Object photoAddress(Object image) {
+    public static Object photoAddress(Object image) {
         if (image == null) return null;
         if (!urls(image).isEmpty()) return image;
         for (String name : PHOTO_FIELDS) {

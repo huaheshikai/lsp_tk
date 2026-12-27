@@ -48,7 +48,7 @@ final class ProfileCopy {
             if (method.getReturnType() != void.class || Modifier.isStatic(method.getModifiers())) continue;
             if (method.getParameterCount() > 3) continue;
             Hooks.hook(method, new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     if (!Prefs.on(Prefs.COPY_PROFILE) && !Prefs.on(Prefs.BIO_LINKS)) return;
                     try {
                         Object view = textField.get(param.thisObject);

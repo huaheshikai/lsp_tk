@@ -21,7 +21,7 @@ import java.util.Set;
  * Read-only access to TikTok's local streak records. The obfuscated data provider is found by a
  * log string it contains and captured when TikTok constructs it, so no per-version tables are needed.
  */
-final class StreakApi {
+public final class StreakApi {
     private static final String DATA = "com.ss.android.ugc.aweme.im.streak.api.StreakData";
     /** Log text inside the streak data provider. */
     private static final String PROVIDER_FINGERPRINT = "StreakServerDataSource triggerStreakCompare convId: ";
@@ -36,13 +36,13 @@ final class StreakApi {
     private final Class<?> model;
 
     /** Hooks the provider's constructors so the singleton is available later. */
-    static void capture(ClassLoader loader) {
+    public static void capture(ClassLoader loader) {
         for (String name : Discovery.classesUsing(PROVIDER_FINGERPRINT)) {
             try {
                 Class<?> type = Class.forName(name, false, loader);
                 if (listMethod(type) == null) continue;
                 Hooks.hookConstructors(type, new Hooks.Hook() {
-                    @Override protected void after(Hooks.Call param) {
+                    @Override public void after(Hooks.Call param) {
                         if (!param.hasThrowable()) capturedProvider = param.thisObject;
                     }
                 });
@@ -228,7 +228,7 @@ final class StreakApi {
         return before > now && end > before ? before : Long.MAX_VALUE;
     }
 
-    static final class Candidate {
+    public static final class Candidate {
         final String conversation;
         final String peer;
         final long start;
@@ -258,7 +258,7 @@ final class StreakApi {
         return ((Number) value).longValue();
     }
 
-    static Object service(ClassLoader loader, String name) throws ReflectiveOperationException {
+    public static Object service(ClassLoader loader, String name) throws ReflectiveOperationException {
         Class<?> managerType = Class.forName("com.ss.android.ugc.aweme.framework.services.ServiceManager", false, loader);
         Object manager = method(managerType, "get").invoke(null);
         Object service = method(manager.getClass(), "getService", Class.class)
@@ -267,7 +267,7 @@ final class StreakApi {
         return service;
     }
 
-    static Field field(Class<?> type, String name) throws NoSuchFieldException {
+    public static Field field(Class<?> type, String name) throws NoSuchFieldException {
         for (Class<?> current = type; current != null; current = current.getSuperclass()) {
             try {
                 Field field = current.getDeclaredField(name);
@@ -279,7 +279,7 @@ final class StreakApi {
         throw new NoSuchFieldException(type.getName() + "#" + name);
     }
 
-    static Method method(Class<?> type, String name, Class<?>... parameters) throws NoSuchMethodException {
+    public static Method method(Class<?> type, String name, Class<?>... parameters) throws NoSuchMethodException {
         Method method = type.getMethod(name, parameters);
         method.setAccessible(true);
         return method;

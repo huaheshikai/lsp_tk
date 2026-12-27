@@ -26,14 +26,14 @@ final class LiveButton {
             Class<?>[] p = method.getParameterTypes();
             if ("enabled".equals(method.getName()) && method.getReturnType() == boolean.class && p.length == 0) {
                 Hooks.hook(method, new Hooks.Hook() {
-                    @Override protected void after(Hooks.Call param) {
+                    @Override public void after(Hooks.Call param) {
                         if (Prefs.on(Prefs.LIVE)) param.setResult(false);
                     }
                 });
             } else if (View.class.isAssignableFrom(method.getReturnType()) && p.length == 1
                     && "android.content.Context".equals(p[0].getName())) {
                 Hooks.hook(method, new Hooks.Hook() {
-                    @Override protected void after(Hooks.Call param) {
+                    @Override public void after(Hooks.Call param) {
                         if (!Prefs.on(Prefs.LIVE)) return;
                         hide(param.getResult());
                         hideIcons(param.thisObject);
@@ -41,18 +41,18 @@ final class LiveButton {
                 });
             } else if (method.getReturnType() == void.class && p.length == 1 && p[0] == boolean.class) {
                 Hooks.hook(method, new Hooks.Hook() {
-                    @Override protected void before(Hooks.Call param) {
+                    @Override public void before(Hooks.Call param) {
                         if (Prefs.on(Prefs.LIVE)) param.args[0] = false;
                     }
 
-                    @Override protected void after(Hooks.Call param) {
+                    @Override public void after(Hooks.Call param) {
                         if (Prefs.on(Prefs.LIVE)) hideIcons(param.thisObject);
                     }
                 });
             }
         }
         Hooks.Hook keepHidden = new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (Prefs.on(Prefs.LIVE)) hideIcons(param.thisObject);
             }
         };

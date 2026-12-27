@@ -52,7 +52,7 @@ final class InboxReadAll {
             if (method.getReturnType() != View.class || method.getParameterTypes().length != 1
                     || Modifier.isStatic(method.getModifiers())) continue;
             Hooks.hook(method, new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     if (param.getResult() instanceof View && INBOX_TAG.equals(Reflect.call(param.thisObject, "tag"))) {
                         attach((View) param.getResult());
                     }

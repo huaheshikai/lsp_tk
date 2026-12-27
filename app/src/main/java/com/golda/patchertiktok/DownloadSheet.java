@@ -32,18 +32,18 @@ import android.widget.TextView;
 import java.util.List;
 
 /** The quality picker: a sheet that slides up from the bottom in the module's own colors. */
-final class DownloadSheet {
-    static final class Row {
+public final class DownloadSheet {
+    public static final class Row {
         final String title;
         final String detail;
         final Glyph.Kind icon;
         final int tile;
         final boolean best;
         /** A download arrow at the end; off for rows that are not downloads. */
-        boolean arrow = true;
+        public boolean arrow = true;
         android.graphics.drawable.Drawable image;
 
-        Row(String title, String detail, Glyph.Kind icon, int tile, boolean best) {
+        public Row(String title, String detail, Glyph.Kind icon, int tile, boolean best) {
             this.title = title;
             this.detail = detail;
             this.icon = icon;
@@ -52,7 +52,7 @@ final class DownloadSheet {
         }
     }
 
-    interface Pick { void picked(int index); }
+    public interface Pick { void picked(int index); }
 
     static final int VIDEO_TILE = 0xFF20D5EC;
     static final int AUDIO_TILE = 0xFF8C6CF5;
@@ -88,16 +88,16 @@ final class DownloadSheet {
     }
 
     /** Shows the sheet; {@code dismissed} runs once when it closes, after {@code pick} if a row was chosen. */
-    static void show(Activity activity, String heading, String subheading, List<Row> rows, Pick pick, Runnable dismissed) {
+    public static void show(Activity activity, String heading, String subheading, List<Row> rows, Pick pick, Runnable dismissed) {
         new DownloadSheet(activity).open(heading, subheading, rows, pick, dismissed, Mode.DEFAULT, null);
     }
 
-    static void showFacts(Activity activity, List<Row> rows, Pick pick, Runnable dismissed) {
+    public static void showFacts(Activity activity, List<Row> rows, Pick pick, Runnable dismissed) {
         new DownloadSheet(activity).open(I18n.get(I18n.S.VIDEO_INFO), I18n.get(I18n.S.RI_TAP_COPY),
                 rows, pick, dismissed, Mode.FACTS, null);
     }
 
-    static void showText(Activity activity, String title, String text, List<Row> rows, Pick pick) {
+    public static void showText(Activity activity, String title, String text, List<Row> rows, Pick pick) {
         new DownloadSheet(activity).open(title, null, rows, pick, null, Mode.TEXT, text);
     }
 
@@ -191,7 +191,7 @@ final class DownloadSheet {
         present(dismissed);
     }
 
-    static void showPhotos(Activity activity, PhotoPicker picker) {
+    public static void showPhotos(Activity activity, PhotoPicker picker) {
         DownloadSheet modal = new DownloadSheet(activity);
         modal.scroll = picker.build(modal.sheet, modal.palette, modal::close);
         modal.present(picker::dismissed);

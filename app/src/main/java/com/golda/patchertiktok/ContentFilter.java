@@ -88,7 +88,7 @@ final class ContentFilter {
             return;
         }
         Hooks.Hook none = new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (Prefs.on(Prefs.PROMO)) param.setResult(null);
             }
         };
@@ -100,7 +100,7 @@ final class ContentFilter {
             } catch (Throwable ignored) { }
         }
         Hooks.Hook video = new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (!Prefs.on(Prefs.PROMO)) return;
                 Object aweme = Reflect.get(param.thisObject, "aweme");
                 if (FeedFilter.isAd(aweme) || isPromo(aweme)) {

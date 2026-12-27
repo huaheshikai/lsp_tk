@@ -54,7 +54,7 @@ final class SettingsEntry {
     static void installHost() {
         // With TikTok already running, LSPosed's settings button reaches its open activity here.
         Hooks.hookAll(Instrumentation.class, "callActivityOnNewIntent", new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 if (param.args.length < 2 || !(param.args[1] instanceof Intent)) return;
                 Intent intent = (Intent) param.args[1];
                 if (!intent.getBooleanExtra(OPEN_EXTRA, false)) return;
@@ -63,7 +63,7 @@ final class SettingsEntry {
             }
         });
         Hooks.hookAll(Instrumentation.class, "newActivity", new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 if (param.args.length != 3 || !(param.args[2] instanceof Intent)) return;
                 Intent intent = (Intent) param.args[2];
                 if (HOST_ACTIVITY.equals(param.args[1]) && intent.getBooleanExtra(ModSettingsActivity.EXTRA, false)) {
@@ -134,7 +134,7 @@ final class SettingsEntry {
         if (combiner == null || factory == null) throw new IllegalStateException("settings list helpers");
 
         Hooks.hook(combiner, new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 Object result = param.getResult();
                 if (!(result instanceof List<?>) || ((List<?>) result).contains(item)) return;
                 List<Object> list = new ArrayList<>((List<?>) result);
@@ -150,7 +150,7 @@ final class SettingsEntry {
             if (Modifier.isStatic(method.getModifiers()) && method.getReturnType() == int.class
                     && p.length == 1 && p[0] == baseItem) {
                 Hooks.hook(method, new Hooks.Hook() {
-                    @Override protected void before(Hooks.Call param) {
+                    @Override public void before(Hooks.Call param) {
                         if (param.args[0] == item) param.setResult(-100);
                     }
                 });
@@ -171,7 +171,7 @@ final class SettingsEntry {
         if (keyField == null || stateType == null) throw new IllegalStateException("privacy cell shape");
         Field key = keyField;
         Hooks.hookAll(privacyItem, "defaultState", new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 try {
                     if (!KEY.equals(key.get(param.thisObject))) return;
                     if (state == null) state = buildState(stateType, loader);

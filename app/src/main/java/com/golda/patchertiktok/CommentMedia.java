@@ -49,7 +49,7 @@ final class CommentMedia {
         Touch.install();
         CompactCommentMenu.install(loader, commentType);
         Hooks.findAndHook(Dialog.class, "show", new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 boolean mediaEnabled = Prefs.on(Prefs.COMMENT_MEDIA);
                 boolean textEnabled = Prefs.on(Prefs.COMMENT_ACTIONS);
                 if ((!mediaEnabled && !textEnabled) || !Touch.holding(3_000L)) return;

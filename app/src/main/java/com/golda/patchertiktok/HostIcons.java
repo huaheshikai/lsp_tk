@@ -7,12 +7,12 @@ import android.content.Context;
 import android.widget.ImageView;
 
 /** Use the installed app's scalable icons. Never assume a resource number or ship its assets. */
-final class HostIcons {
+public final class HostIcons {
     private static final String TYPE = "com.bytedance.tux.icon.TuxIconView";
 
     private HostIcons() { }
 
-    static ImageView create(Context context, String name, int size, int tint) {
+    public static ImageView create(Context context, String name, int size, int tint) {
         try {
             Class<?> type = Class.forName(TYPE, false, context.getClassLoader());
             ImageView image = (ImageView) type.getConstructor(Context.class).newInstance(context);
@@ -23,12 +23,12 @@ final class HostIcons {
         }
     }
 
-    static boolean isIcon(Object view) {
+    public static boolean isIcon(Object view) {
         return view != null && TYPE.equals(view.getClass().getName());
     }
 
     @android.annotation.SuppressLint("DiscouragedApi")
-    static void configure(ImageView image, String name, int width, int height, int tint)
+    public static void configure(ImageView image, String name, int width, int height, int tint)
             throws ReflectiveOperationException {
         Context context = image.getContext();
         int id = context.getResources().getIdentifier("icon_" + name, "raw", context.getPackageName());

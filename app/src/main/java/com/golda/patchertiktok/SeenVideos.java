@@ -66,7 +66,7 @@ final class SeenVideos {
                 if (!method.getName().equals("onPlayProgressChange") || p.length != 3 || p[0] != String.class
                         || p[1] != long.class || p[2] != long.class) continue;
                 Hooks.hook(method, new Hooks.Hook() {
-                    @Override protected void after(Hooks.Call param) {
+                    @Override public void after(Hooks.Call param) {
                         if (Prefs.on(Prefs.HIDE_SEEN)) progress((String) param.args[0], (Long) param.args[1], (Long) param.args[2]);
                     }
                 });

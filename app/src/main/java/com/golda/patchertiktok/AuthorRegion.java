@@ -60,7 +60,7 @@ final class AuthorRegion {
         for (Method method : Reflect.methods(panel)) {
             if (!"onRenderFirstFrame".equals(method.getName()) || method.getReturnType() != void.class) continue;
             Hooks.hook(method, new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     if (Prefs.on(Prefs.AUTHOR_REGION) || Prefs.on(Prefs.EXACT_TIME) || Prefs.on(Prefs.VIDEO_INFO))
                         show(param.thisObject);
                 }
@@ -179,7 +179,7 @@ final class AuthorRegion {
             if (index < 0 || method.getReturnType() != void.class) continue;
             int position = index;
             Hooks.hook(method, new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     Object value = param.args[position];
                     if (value == null || !profileWanted()) return;
                     profileUser = new java.lang.ref.WeakReference<>(value);
@@ -194,7 +194,7 @@ final class AuthorRegion {
         for (Method method : Reflect.methods(component)) {
             if (method.getReturnType() != void.class || Modifier.isStatic(method.getModifiers())) continue;
             Hooks.hook(method, new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     if (!profileWanted()) return;
                     try {
                         Object view = nameView.invoke(param.thisObject);

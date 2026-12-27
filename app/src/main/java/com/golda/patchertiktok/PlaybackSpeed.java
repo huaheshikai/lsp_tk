@@ -147,11 +147,11 @@ final class PlaybackSpeed {
         SpeedManager state = new SpeedManager(select, gate);
         // Suppress getter overrides during selection, including an explicit return to 1x.
         Hooks.hook(select, new Hooks.Hook() {
-            @Override protected void before(Hooks.Call call) {
+            @Override public void before(Hooks.Call call) {
                 SELECTING.set(SELECTING.get() + 1);
             }
 
-            @Override protected void after(Hooks.Call call) {
+            @Override public void after(Hooks.Call call) {
                 int depth = SELECTING.get() - 1;
                 if (depth == 0) SELECTING.remove();
                 else SELECTING.set(depth);
@@ -167,13 +167,13 @@ final class PlaybackSpeed {
             }
         });
         Hooks.hook(restore, new Hooks.Hook() {
-            @Override protected void after(Hooks.Call call) {
+            @Override public void after(Hooks.Call call) {
                 if (remember && !call.hasThrowable()) state.apply(call.args[0], (String) call.args[1]);
             }
         });
         for (Method getter : getters) {
             Hooks.hook(getter, new Hooks.Hook() {
-                @Override protected void after(Hooks.Call call) {
+                @Override public void after(Hooks.Call call) {
                     // These are current/previous speed readers. Preserve live boosts and explicit choices.
                     if (remember && SELECTING.get() == 0 && !call.hasThrowable()
                             && Float.valueOf(1f).equals(call.getResult()) && state.eligible(call.args[0])) {
@@ -299,7 +299,7 @@ final class PlaybackSpeed {
         // if configure() changes the option count while the old row is still on screen.
         for (Method builder : new LinkedHashSet<>(builders)) {
             Hooks.hook(builder, new Hooks.Hook() {
-                @Override protected void before(Hooks.Call call) {
+                @Override public void before(Hooks.Call call) {
                     try {
                         Hooks.setExtra(call.thisObject, INLINE_SPEEDS, null);
                     } catch (Throwable error) {
@@ -372,8 +372,8 @@ final class PlaybackSpeed {
         ThreadLocal<int[]> depth = ThreadLocal.withInitial(() -> new int[1]);
         for (Method bind : binds) {
             Hooks.hook(bind, new Hooks.Hook() {
-                @Override protected void before(Hooks.Call call) { depth.get()[0]++; }
-                @Override protected void after(Hooks.Call call) { depth.get()[0]--; }
+                @Override public void before(Hooks.Call call) { depth.get()[0]++; }
+                @Override public void after(Hooks.Call call) { depth.get()[0]--; }
             });
         }
         for (Method provider : providers) hookSpeedList(provider, "inline", false, depth);
@@ -430,7 +430,7 @@ final class PlaybackSpeed {
 
     private static void hookSpeedList(Method provider, String surface, boolean inline, ThreadLocal<int[]> bindDepth) {
         Hooks.hook(provider, new Hooks.Hook() {
-            @Override protected void after(Hooks.Call call) {
+            @Override public void after(Hooks.Call call) {
                 try {
                     if (call.hasThrowable() || (bindDepth != null && bindDepth.get()[0] == 0)) return;
                     String configured = speeds;

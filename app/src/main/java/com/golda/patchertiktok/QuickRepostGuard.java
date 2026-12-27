@@ -59,7 +59,7 @@ final class QuickRepostGuard extends Hooks.Hook {
         return name;
     }
 
-    @Override protected void before(Hooks.Call call) {
+    @Override public void before(Hooks.Call call) {
         // Returning false would let Android turn the release into an ordinary click.
         if (Prefs.on(Prefs.BLOCK_HOLD_REPOST)) call.setResult(Boolean.TRUE);
     }

@@ -47,7 +47,7 @@ final class FeedFilter {
             Class<?> type = Hooks.findClass(getter[0], loader);
             if (type == null) continue;
             Hooks.hookAll(type, getter[1], new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     if (param.getResult() instanceof List<?>) param.setResult(filter((List<?>) param.getResult()));
                 }
             });
@@ -58,7 +58,7 @@ final class FeedFilter {
 
     private static void hookFeedItemList(Class<?> feed) {
         Hooks.hookAll(feed, "setItems", new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 if (param.args.length == 0 || !(param.args[0] instanceof List<?>)) return;
                 Object revision = Prefs.revision();
                 boolean forYou = recommended(param.thisObject);
@@ -68,7 +68,7 @@ final class FeedFilter {
             }
         });
         Hooks.hookAll(feed, "getItems", new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (!(param.getResult() instanceof List<?>)) return;
                 List<?> items = (List<?>) param.getResult();
                 Object cached = Hooks.getExtra(param.thisObject, SNAPSHOT);
@@ -86,22 +86,22 @@ final class FeedFilter {
             }
         });
         Hooks.hookAll(feed, "setPreloadAds", new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 if (Prefs.on(Prefs.ADS) && param.args.length > 0) param.args[0] = Collections.emptyList();
             }
         });
         Hooks.hookAll(feed, "getPreloadAds", new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (Prefs.on(Prefs.ADS)) param.setResult(Collections.emptyList());
             }
         });
         Hooks.hookAll(feed, "setHasAd", new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 if (Prefs.on(Prefs.ADS) && param.args.length > 0) param.args[0] = false;
             }
         });
         Hooks.hookAll(feed, "isHasAd", new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (Prefs.on(Prefs.ADS)) param.setResult(false);
             }
         });
@@ -110,7 +110,7 @@ final class FeedFilter {
     /** Mid-roll and in-video ad payloads that are not separate feed items. */
     private static void hookAdFields(ClassLoader loader) {
         Hooks.Hook zero = new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (!Prefs.on(Prefs.ADS)) return;
                 Class<?> type = ((Method) param.method).getReturnType();
                 if (type == int.class) param.setResult(0);
@@ -137,7 +137,7 @@ final class FeedFilter {
     private static void hookFeedSource(ClassLoader loader) {
         Class<?> service = Hooks.findClass(FEED_SOURCE, loader);
         if (service == null || Hooks.hookAll(service, "fetchFeedList", new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 Object list = param.getResult();
                 if (list == null) return;
                 Hooks.setExtra(list, RECOMMENDED, Boolean.TRUE);
@@ -362,7 +362,7 @@ final class FeedFilter {
                         || !"kotlin.Pair".equals(method.getReturnType().getName())) continue;
                 try {
                     Hooks.hook(method, new Hooks.Hook() {
-                        @Override protected void before(Hooks.Call param) {
+                        @Override public void before(Hooks.Call param) {
                             if (Prefs.on(Prefs.ACQUAINTANCES)) param.setResult(null);
                         }
                     });
@@ -401,7 +401,7 @@ final class FeedFilter {
             boolean insert = p[0] == int.class && p[1] == List.class;
             if (!insert && !(p[0] == List.class && p[1] == boolean.class)) continue;
             if (Hooks.tryHook(method, new Hooks.Hook() {
-                @Override protected void before(Hooks.Call call) {
+                @Override public void before(Hooks.Call call) {
                     int index = insert ? 1 : 0;
                     if (!(call.args[index] instanceof List<?>)) return;
                     List<?> items = (List<?>) call.args[index];
@@ -454,7 +454,7 @@ final class FeedFilter {
             for (Method method : own(panel, hit)) {
                 if (method.getParameterCount() != 1 || method.getParameterTypes()[0].isPrimitive()) continue;
                 Hooks.hook(method, new Hooks.Hook() {
-                    @Override protected void before(Hooks.Call param) throws IllegalAccessException {
+                    @Override public void before(Hooks.Call param) throws IllegalAccessException {
                         Object payload = param.args[0];
                         if (payload == null) return;
                         for (java.lang.reflect.Field field : Reflect.fields(payload.getClass())) {
@@ -480,7 +480,7 @@ final class FeedFilter {
                 Class<?>[] p = method.getParameterTypes();
                 if (p.length != 2 || p[0] != int.class || p[1] != List.class) continue;
                 Hooks.hook(method, new Hooks.Hook() {
-                    @Override protected void before(Hooks.Call param) {
+                    @Override public void before(Hooks.Call param) {
                         if (!(param.args[1] instanceof List<?>)) return;
                         List<?> filtered = filterInsertion((List<?>) param.args[1], param.thisObject);
                         if (filtered == param.args[1]) return;

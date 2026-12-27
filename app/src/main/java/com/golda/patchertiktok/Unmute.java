@@ -43,14 +43,14 @@ final class Unmute {
         int deciders = hookDecision(player, aweme);
         if (deciders > 0) {
             Hooks.hookAll(music, "getMusicStatus", new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     if (active() && param.getResult() instanceof Integer && (Integer) param.getResult() == PULLED) {
                         param.setResult(AVAILABLE);
                     }
                 }
             });
             Hooks.hookAll(muteInfo, "isMute", new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     if (active()) param.setResult(false);
                 }
             });
@@ -79,9 +79,9 @@ final class Unmute {
                     || p[2] != boolean.class || p[1].isPrimitive()) continue;
             try {
                 Hooks.hook(method, new Hooks.Hook() {
-                    @Override protected void before(Hooks.Call param) { DECIDING.get()[0]++; }
+                    @Override public void before(Hooks.Call param) { DECIDING.get()[0]++; }
 
-                    @Override protected void after(Hooks.Call param) {
+                    @Override public void after(Hooks.Call param) {
                         int[] depth = DECIDING.get();
                         if (depth[0] > 0) depth[0]--;
                     }
@@ -113,7 +113,7 @@ final class Unmute {
                     || Modifier.isAbstract(method.getModifiers())) continue;
             try {
                 Hooks.hook(method, new Hooks.Hook() {
-                    @Override protected void before(Hooks.Call param) {
+                    @Override public void before(Hooks.Call param) {
                         if (Prefs.on(Prefs.UNMUTE)) param.setResult(false);
                     }
                 });

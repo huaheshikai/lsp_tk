@@ -57,7 +57,7 @@ final class MessageTime {
             Method binder = binder(slot);
             if (binder == null) continue;
             Hooks.hook(binder, new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     bound(param.thisObject, param.args[0]);
                 }
             });

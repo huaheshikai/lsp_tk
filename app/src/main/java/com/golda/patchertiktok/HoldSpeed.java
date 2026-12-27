@@ -39,14 +39,14 @@ public final class HoldSpeed {
         }
         Gate gate = new Gate();
         boolean ok = Hooks.tryHook(route[1], new Hooks.Hook() {
-            @Override protected void before(Hooks.Call call) {
+            @Override public void before(Hooks.Call call) {
                 if (!gate.accepts(call.thisObject, call.args[0]) || !Prefs.on(Prefs.EXTRA_GESTURES)) return;
                 long choice = Prefs.number(Prefs.HOLD_SPEED);
                 if (choice > 0 && valid(choice)) call.args[0] = choice / 100f;
             }
         }) && Hooks.tryHook(route[0], new Hooks.Hook() {
-            @Override protected void before(Hooks.Call call) { gate.enter(call.thisObject); }
-            @Override protected void after(Hooks.Call call) { gate.leave(); }
+            @Override public void before(Hooks.Call call) { gate.enter(call.thisObject); }
+            @Override public void after(Hooks.Call call) { gate.leave(); }
         });
         RuntimeLog.log(ok ? "edge speed: ready" : "edge speed unavailable: hook failed");
     }

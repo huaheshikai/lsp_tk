@@ -21,7 +21,7 @@ final class InterfaceTweaks {
             RuntimeLog.log("inbox stories switch unavailable");
         } else {
             Hooks.hookAll(stories, "enable", new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     if (Prefs.on(Prefs.HIDE_INBOX_STORIES)) param.setResult(false);
                 }
             });
@@ -31,7 +31,7 @@ final class InterfaceTweaks {
             RuntimeLog.log("inbox suggestions switch unavailable");
         } else {
             Hooks.hookAll(suggested, "enable", new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     if (Prefs.on(Prefs.HIDE_INBOX_SUGGESTED)) param.setResult(false);
                 }
             });
@@ -42,7 +42,7 @@ final class InterfaceTweaks {
             return;
         }
         Hooks.Hook never = new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (Prefs.on(Prefs.NO_LOGIN_WALL) && param.getResult() instanceof Boolean) param.setResult(false);
             }
         };

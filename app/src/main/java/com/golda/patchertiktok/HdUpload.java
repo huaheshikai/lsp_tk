@@ -86,7 +86,7 @@ final class HdUpload {
             for (Method method : Reflect.methods(builder)) {
                 if (method.getReturnType() != settings || Modifier.isAbstract(method.getModifiers())) continue;
                 Hooks.hook(method, new Hooks.Hook() {
-                    @Override protected void after(Hooks.Call param) {
+                    @Override public void after(Hooks.Call param) {
                         long mbps = Prefs.number(Prefs.HD_BITRATE);
                         Object result = param.getResult();
                         if (!Prefs.on(Prefs.HD_UPLOAD) || mbps <= 0 || result == null) return;
@@ -152,7 +152,7 @@ final class HdUpload {
 
     private static void hook(Method method, Object value) {
         Hooks.hook(method, new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (Prefs.on(Prefs.HD_UPLOAD)) param.setResult(value);
             }
         });

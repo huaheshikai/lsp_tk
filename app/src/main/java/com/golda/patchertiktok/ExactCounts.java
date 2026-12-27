@@ -55,7 +55,7 @@ final class ExactCounts {
         }
         for (Method method : shorteners) {
             Hooks.tryHook(method, new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     if (!Prefs.on(Prefs.EXACT_COUNTS) || !(param.args[0] instanceof Long)) return;
                     long value = (Long) param.args[0];
                     if (value >= 10_000) param.setResult(full(value));
@@ -85,7 +85,7 @@ final class ExactCounts {
         }
         for (Method helper : helpers) {
             Hooks.tryHook(helper, new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     // Null or negative: TikTok's own fallback text stays.
                     if (!Prefs.on(Prefs.EXACT_COUNTS) || !(param.args[1] instanceof Number)) return;
                     long value = ((Number) param.args[1]).longValue();

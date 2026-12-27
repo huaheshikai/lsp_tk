@@ -30,7 +30,7 @@ final class CommentLimit {
             return;
         }
         int hooks = Hooks.hookConstructors(config, new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (!Prefs.on(Prefs.COMMENT_NO_LIMIT)) return;
                 Object made = param.thisObject;
                 lift(limit, made);

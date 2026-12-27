@@ -31,13 +31,13 @@ final class CommentCopy {
             return;
         }
         Hooks.hook(getter, new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (!Prefs.on(Prefs.COPY_COMMENT_TEXT) || !(param.getResult() instanceof String)) return;
                 remember((String) param.getResult(), param.thisObject);
             }
         });
         int clipboard = Hooks.hookAll(ClipboardManager.class, "setPrimaryClip", new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 if (!Prefs.on(Prefs.COPY_COMMENT_TEXT) || param.args.length == 0
                         || !(param.args[0] instanceof ClipData)) return;
                 ClipData clip = (ClipData) param.args[0];

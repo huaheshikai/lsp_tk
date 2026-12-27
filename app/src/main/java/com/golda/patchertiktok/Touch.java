@@ -17,7 +17,7 @@ import java.lang.ref.WeakReference;
  * activity, or a dialog such as the comment sheet). Long-press menus are told apart from button
  * taps by it. One hook serves every feature that asks.
  */
-final class Touch {
+public final class Touch {
     private static volatile boolean installed;
     private static volatile boolean pressing;
     private static volatile float downX;
@@ -28,11 +28,11 @@ final class Touch {
 
     private Touch() { }
 
-    static synchronized void install() {
+    public static synchronized void install() {
         if (installed) return;
         installed = true;
         Hooks.Hook touch = new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 MotionEvent event = (MotionEvent) param.args[0];
                 int action = event.getActionMasked();
                 if (action == MotionEvent.ACTION_DOWN) {
@@ -57,20 +57,20 @@ final class Touch {
     }
 
     /** True while the finger that went down within the last {@code withinMs} is still down. */
-    static boolean holding(long withinMs) {
+    public static boolean holding(long withinMs) {
         return pressing && SystemClock.uptimeMillis() - downAt <= withinMs;
     }
 
-    static boolean pressing() { return pressing; }
+    public static boolean pressing() { return pressing; }
 
-    static long lastDown() { return downAt; }
+    public static long lastDown() { return downAt; }
 
-    static float x() { return downX; }
+    public static float x() { return downX; }
 
-    static float y() { return downY; }
+    public static float y() { return downY; }
 
-    static View window() { return window.get(); }
+    public static View window() { return window.get(); }
 
     /** The activity the finger went down in, or the one that owns the dialog it went down in. */
-    static Activity activity() { return activity.get(); }
+    public static Activity activity() { return activity.get(); }
 }

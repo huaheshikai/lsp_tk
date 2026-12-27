@@ -83,7 +83,7 @@ final class CommentTranslate {
             anchors = discover(loader);
             handler = new Handler(Looper.getMainLooper());
             Hooks.Hook visible = new Hooks.Hook() {
-                @Override protected void after(Hooks.Call call) {
+                @Override public void after(Hooks.Call call) {
                     if (!ready || !enabled || call.hasThrowable()) return;
                     try { bound(call.thisObject); }
                     catch (Throwable error) { fail("cell binding changed", error); }
@@ -94,7 +94,7 @@ final class CommentTranslate {
             Hooks.hook(anchors.attach, visible);
             // Native manual translation and "See original" remain authoritative for this ID.
             Hooks.Hook manual = new Hooks.Hook() {
-                @Override protected void before(Hooks.Call call) {
+                @Override public void before(Hooks.Call call) {
                     if (!ready || !enabled) return;
                     try {
                         Object comment = anchors.presenterComment.get(call.thisObject);
@@ -135,7 +135,7 @@ final class CommentTranslate {
             for (Method method : Reflect.methods(owner)) {
                 if (!method.getName().equals(parts[1])) continue;
                 Hooks.hook(method, new Hooks.Hook() {
-                    @Override protected void before(Hooks.Call call) {
+                    @Override public void before(Hooks.Call call) {
                         if (useNativeSwitch()) inline = true;
                     }
                 });
@@ -159,7 +159,7 @@ final class CommentTranslate {
                 if (!Modifier.isStatic(target.getModifiers()) || target.getReturnType() != boolean.class
                         || target.getParameterCount() != 0) continue;
                 Hooks.hook(target, new Hooks.Hook() {
-                    @Override protected void after(Hooks.Call call) {
+                    @Override public void after(Hooks.Call call) {
                         if (useNativeSwitch() && !Boolean.TRUE.equals(call.getResult())) call.setResult(true);
                     }
                 });

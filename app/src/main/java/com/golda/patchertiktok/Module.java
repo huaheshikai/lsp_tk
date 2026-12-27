@@ -59,7 +59,7 @@ final class Module {
         // Every process: the settings screen and the restart trampoline are swapped in here.
         run("settings host", SettingsEntry::installHost);
         Hooks.findAndHook(Application.class, "attach", Context.class, new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 // TikTok loads and caches its fonts while attaching, so the font goes in first.
                 if (!main || !(param.args[0] instanceof Context)) return;
                 Context base = (Context) param.args[0];
@@ -70,7 +70,7 @@ final class Module {
                 }
             }
 
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (STARTED.compareAndSet(false, true)) startup((Application) param.thisObject, loader, main);
             }
         });

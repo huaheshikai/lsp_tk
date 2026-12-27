@@ -13,7 +13,7 @@ import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-final class DownloadName {
+public final class DownloadName {
     static final String DEFAULT_FOLDER = "TikTok";
     private static final Pattern TOKEN = Pattern.compile("\\{([A-Za-z]+)\\}");
     private static final Pattern FORBIDDEN = Pattern.compile("[\\\\/:*?\"<>|\\p{Cntrl}]");
@@ -22,13 +22,13 @@ final class DownloadName {
     private static final int MAX_FOLDER_DEPTH = 4;
     private static final String EDGES = " ._-";
 
-    static final class Info {
+    public static final class Info {
         final String author;
         final String nickname;
         final String id;
         final long postedMillis;
 
-        Info(String author, String nickname, String id, long postedMillis) {
+        public Info(String author, String nickname, String id, long postedMillis) {
             this.author = text(author).startsWith("@") ? text(author).substring(1) : text(author);
             this.nickname = text(nickname);
             this.id = text(id);
@@ -42,7 +42,7 @@ final class DownloadName {
 
     private DownloadName() { }
 
-    static String file(String template, Info info, DownloadFormat.Kind kind, String quality, int index, int count,
+    public static String file(String template, Info info, DownloadFormat.Kind kind, String quality, int index, int count,
             String batch, String extension, long now, TimeZone zone) {
         String type = extension == null ? "" : extension.replaceAll("[^A-Za-z0-9]", "");
         if (type.isEmpty()) type = "bin";
@@ -53,7 +53,7 @@ final class DownloadName {
         return name + '.' + type;
     }
 
-    static String folder(String template, Info info, long now, TimeZone zone) {
+    public static String folder(String template, Info info, long now, TimeZone zone) {
         String source = template == null || template.trim().isEmpty() ? DEFAULT_FOLDER : template;
         List<String> parts = new ArrayList<>();
         for (String segment : source.split("[/\\\\]+")) {

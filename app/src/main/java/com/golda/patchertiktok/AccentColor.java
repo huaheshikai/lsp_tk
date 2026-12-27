@@ -119,7 +119,7 @@ final class AccentColor {
         // Some icons get a ready-made red tint filter, made before the hooks or reused from a
         // cache, so it is swapped on the picture right before the icon draws.
         hooks += Hooks.hookAll(icon, "draw", new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 for (java.lang.reflect.Field field : fields) {
                     try {
                         Object picture = field.get(param.thisObject);
@@ -131,7 +131,7 @@ final class AccentColor {
             }
         });
         Hooks.hookConstructors(icon, new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 for (java.lang.reflect.Field field : fields) {
                     try {
                         Object inner = field.get(param.thisObject);
@@ -149,7 +149,7 @@ final class AccentColor {
      * icons are tinted that way; such a red is swapped, any other matrix is left alone.
      */
     private static final Hooks.Hook MATRIX = new Hooks.Hook() {
-        @Override protected void before(Hooks.Call param) {
+        @Override public void before(Hooks.Call param) {
             if (param.args.length != 1) return;
             float[] matrix = param.args[0] instanceof float[] ? (float[]) param.args[0]
                     : param.args[0] instanceof android.graphics.ColorMatrix ? ((android.graphics.ColorMatrix) param.args[0]).getArray() : null;
@@ -168,7 +168,7 @@ final class AccentColor {
     };
 
     private static final Hooks.Hook PICTURE = new Hooks.Hook() {
-        @Override protected void before(Hooks.Call param) {
+        @Override public void before(Hooks.Call param) {
             if (param.args.length > 0) recolorTree(param.args[0], 0);
         }
     };
@@ -302,14 +302,14 @@ final class AccentColor {
     }
 
     private static final Hooks.Hook COLOR = new Hooks.Hook() {
-        @Override protected void after(Hooks.Call param) {
+        @Override public void after(Hooks.Call param) {
             Object value = param.getResult();
             if (value instanceof Integer) param.setResult(swap((Integer) value));
         }
     };
 
     private static final Hooks.Hook LIST = new Hooks.Hook() {
-        @Override protected void after(Hooks.Call param) {
+        @Override public void after(Hooks.Call param) {
             Object value = param.getResult();
             if (!(value instanceof ColorStateList)) return;
             ColorStateList list = (ColorStateList) value;
@@ -320,7 +320,7 @@ final class AccentColor {
 
     /** Swaps the brand red in a color argument (an int or a color list) before the call uses it. */
     private static final Hooks.Hook ARGUMENT = new Hooks.Hook() {
-        @Override protected void before(Hooks.Call param) {
+        @Override public void before(Hooks.Call param) {
             swapArguments(param);
         }
     };
@@ -345,22 +345,22 @@ final class AccentColor {
     private static final ThreadLocal<int[]> OUTLINES = ThreadLocal.withInitial(() -> new int[1]);
 
     private static final Hooks.Hook OUTLINE = new Hooks.Hook() {
-        @Override protected void before(Hooks.Call param) {
+        @Override public void before(Hooks.Call param) {
             OUTLINES.get()[0]++;
         }
 
-        @Override protected void after(Hooks.Call param) {
+        @Override public void after(Hooks.Call param) {
             OUTLINES.get()[0]--;
         }
     };
 
     private static final Hooks.Hook OUTLINE_ARGUMENT = new Hooks.Hook() {
-        @Override protected void before(Hooks.Call param) {
+        @Override public void before(Hooks.Call param) {
             OUTLINES.get()[0]++;
             swapArguments(param);
         }
 
-        @Override protected void after(Hooks.Call param) {
+        @Override public void after(Hooks.Call param) {
             OUTLINES.get()[0]--;
         }
     };
@@ -391,7 +391,7 @@ final class AccentColor {
     }
 
     private static final Hooks.Hook THEME = new Hooks.Hook() {
-        @Override protected void after(Hooks.Call param) {
+        @Override public void after(Hooks.Call param) {
             if (!Boolean.TRUE.equals(param.getResult()) || !(param.args[1] instanceof android.util.TypedValue)) return;
             android.util.TypedValue value = (android.util.TypedValue) param.args[1];
             if (value.type >= android.util.TypedValue.TYPE_FIRST_COLOR_INT && value.type <= android.util.TypedValue.TYPE_LAST_COLOR_INT) {
@@ -401,7 +401,7 @@ final class AccentColor {
     };
 
     private static final Hooks.Hook COMPLEX = new Hooks.Hook() {
-        @Override protected void after(Hooks.Call param) {
+        @Override public void after(Hooks.Call param) {
             Object value = param.getResult();
             if (!(value instanceof ColorStateList)) return;
             ColorStateList list = (ColorStateList) value;

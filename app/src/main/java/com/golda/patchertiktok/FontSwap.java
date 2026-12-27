@@ -74,7 +74,7 @@ final class FontSwap {
             }
             if (byName == null || byAxes == null) continue;
             Hooks.Hook swap = new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     Object face = param.getResult();
                     if (!(face instanceof Typeface) || param.hasThrowable()) return;
                     Typeface original = (Typeface) face;

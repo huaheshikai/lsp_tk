@@ -21,7 +21,7 @@ final class StartupAds {
         if (!Prefs.on(Prefs.ADS)) return;
         int tasks = 0;
         Hooks.Hook skip = new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) { param.setResult(null); }
+            @Override public void before(Hooks.Call param) { param.setResult(null); }
         };
         for (String name : PRELOAD_TASKS) {
             Class<?> task = Hooks.findClass(name, loader);
@@ -43,7 +43,7 @@ final class StartupAds {
                 if (method.getName().equals(parts[1]) && method.getReturnType() == boolean.class
                         && method.getParameterTypes().length == 0) {
                     Hooks.hook(method, new Hooks.Hook() {
-                        @Override protected void before(Hooks.Call param) { param.setResult(false); }
+                        @Override public void before(Hooks.Call param) { param.setResult(false); }
                     });
                     gates++;
                 }

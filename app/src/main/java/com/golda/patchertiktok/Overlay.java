@@ -71,14 +71,14 @@ final class Overlay {
             return;
         }
         Hooks.hook(setAlpha, new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 float requested = (Float) param.args[0];
                 Hooks.setExtra(param.thisObject, REQUESTED, requested);
                 param.args[0] = requested * factor();
             }
         });
         Hooks.hook(touch, new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 lastTouch = SystemClock.uptimeMillis();
                 if (dimmed) {
                     dimmed = false;
@@ -88,7 +88,7 @@ final class Overlay {
         });
         for (Constructor<?> constructor : Reflect.constructors(layer)) {
             Hooks.hook(constructor, new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     View view = (View) param.thisObject;
                     synchronized (LAYERS) {
                         LAYERS.removeIf(ref -> ref.get() == null);
@@ -134,7 +134,7 @@ final class Overlay {
         if (!sides) RuntimeLog.log("overlay parts: components not found, hiding by position");
         if (methods.isEmpty()) return;
         Hooks.Hook hook = new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (!(param.args[0] instanceof View)) return;
                 String kind = null;
                 for (java.util.Map.Entry<Class<?>, String> entry : kinds.entrySet()) {

@@ -35,7 +35,7 @@ final class RefreshRate {
     static void install() {
         hookSetAttributes(Window.class);
         Hooks.findAndHook(Activity.class, "onResume", new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 Window window = ((Activity) param.thisObject).getWindow();
                 if (window == null) return;
                 // Some ROMs give the window a class with its own setAttributes; hook that one too.
@@ -49,12 +49,12 @@ final class RefreshRate {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             // The player asks the video surface for the clip's frame rate; zero means no preference.
             Hooks.hookAll(Surface.class, "setFrameRate", new Hooks.Hook() {
-                @Override protected void before(Hooks.Call param) {
+                @Override public void before(Hooks.Call param) {
                     if (chosen() > 0 && param.args.length > 0 && param.args[0] instanceof Float) param.args[0] = 0f;
                 }
             });
             Hooks.hookAll(SurfaceControl.Transaction.class, "setFrameRate", new Hooks.Hook() {
-                @Override protected void before(Hooks.Call param) {
+                @Override public void before(Hooks.Call param) {
                     if (chosen() > 0 && param.args.length > 1 && param.args[1] instanceof Float) param.args[1] = 0f;
                 }
             });
@@ -73,7 +73,7 @@ final class RefreshRate {
         }
         if (!HOOKED.add(method.getDeclaringClass())) return;
         Hooks.hook(method, new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 if (param.args[0] instanceof WindowManager.LayoutParams) {
                     adjust((Window) param.thisObject, (WindowManager.LayoutParams) param.args[0]);
                 }

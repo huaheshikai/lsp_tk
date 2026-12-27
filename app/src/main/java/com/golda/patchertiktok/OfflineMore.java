@@ -60,7 +60,7 @@ final class OfflineMore {
             }
         }
         for (Method getter : getters) Hooks.hook(getter, new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (Prefs.on(Prefs.OFFLINE_MORE) && param.getResult() instanceof List) param.setResult(longer((List<?>) param.getResult()));
             }
         });
@@ -85,7 +85,7 @@ final class OfflineMore {
 
     private static int answer(Class<?> choices, String getter, int value) {
         return Hooks.hookAll(choices, getter, new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (Prefs.on(Prefs.OFFLINE_MORE) && SPARE.equals(((Enum<?>) param.thisObject).name())) param.setResult(value);
             }
         });

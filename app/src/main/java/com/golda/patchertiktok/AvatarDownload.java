@@ -34,7 +34,7 @@ final class AvatarDownload {
         }
         Class<?> avatarView = Hooks.findClass(AVATAR_VIEW, loader);
         Hooks.findAndHook(screen, "onCreate", Bundle.class, new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (!Prefs.on(Prefs.AVATAR_DOWNLOAD)) return;
                 Activity activity = (Activity) param.thisObject;
                 // The photo view is bound once the screen is laid out.

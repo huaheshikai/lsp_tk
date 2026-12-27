@@ -42,7 +42,7 @@ final class Brightness {
             if (!Modifier.isStatic(method.getModifiers()) || method.getReturnType() != void.class || p.length != 3
                     || p[1] != owner || (name != null && !method.getName().equals(name))) continue;
             Hooks.hook(method, new Hooks.Hook() {
-                @Override protected void before(Hooks.Call param) {
+                @Override public void before(Hooks.Call param) {
                     if (Prefs.on(Prefs.KEEP_BRIGHTNESS)) param.setResult(null);
                 }
             });

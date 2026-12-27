@@ -29,7 +29,7 @@ import java.lang.reflect.Method;
  * sheet, menu or dialog covers the video, and if TikTok's own auto-scroll already moved on, this
  * does not move a second time. For You is left to TikTok's own auto-scroll and its switch.
  */
-final class AutoScroll {
+public final class AutoScroll {
     private static final String PANEL = "com.ss.android.ugc.aweme.feed.panel.BaseListFragmentPanel";
     private static final String ABILITY = "com.ss.android.ugc.feed.platform.panel.player.IPlayerComponentAbility";
     private static final String PAGER = "com.ss.android.ugc.aweme.common.widget.VerticalViewPager";
@@ -60,15 +60,15 @@ final class AutoScroll {
     private static WeakReference<Object> shown = new WeakReference<>(null);
 
     /** Reuse the existing first-frame observer when a comment photo covers the feed. */
-    static Object visiblePanel() { return shown.get(); }
+    public static Object visiblePanel() { return shown.get(); }
 
-    static Object visiblePost(Object feedPanel) {
+    public static Object visiblePost(Object feedPanel) {
         return feedPanel == null || currentAweme == null ? null : invoke(currentAweme, feedPanel);
     }
 
     private AutoScroll() { }
 
-    static void install(ClassLoader loader) {
+    public static void install(ClassLoader loader) {
         Class<?> panelType = Hooks.findClass(PANEL, loader);
         if (panelType == null) {
             RuntimeLog.log("auto-scroll unavailable: feed panel not found");
@@ -92,7 +92,7 @@ final class AutoScroll {
         for (Method method : Reflect.methods(panelType)) {
             if (!"onRenderFirstFrame".equals(method.getName()) || method.getReturnType() != void.class) continue;
             Hooks.hook(method, new Hooks.Hook() {
-                @Override protected void after(Hooks.Call param) {
+                @Override public void after(Hooks.Call param) {
                     shown = new WeakReference<>(param.thisObject);
                     // The panel is remembered even when off, so the switch can start right away.
                     if (!recommended(param.thisObject)) started(param.thisObject);
@@ -112,7 +112,7 @@ final class AutoScroll {
      * method with the weak-internet toast; the feed is For You when its first-show key is
      * "first_show_auto_scroll" (search has its own key, other feeds none).
      */
-    static void installNative(ClassLoader loader) {
+    public static void installNative(ClassLoader loader) {
         Class<?> component = Hooks.findClass(NATIVE, loader);
         if (component == null) {
             RuntimeLog.log("native auto-scroll limit unavailable: component not found");
@@ -131,7 +131,7 @@ final class AutoScroll {
                 Method step = own(component, hit);
                 if (step == null || step.getReturnType() != void.class || step.getParameterCount() != 0) continue;
                 Hooks.hook(step, new Hooks.Hook() {
-                    @Override protected void before(Hooks.Call param) {
+                    @Override public void before(Hooks.Call param) {
                         if (!"first_show_auto_scroll".equals(invoke(feedKey, param.thisObject))) param.setResult(null);
                     }
                 });
@@ -155,7 +155,7 @@ final class AutoScroll {
      * before a dialog appears while the finger is still on the screen; a tap on the share button
      * has already lifted it. The switch goes under the panel's list.
      */
-    static void installSharePanel(ClassLoader loader) {
+    public static void installSharePanel(ClassLoader loader) {
         Class<?> pack = Hooks.findClass(SHARE_PACKAGE, loader);
         if (pack == null) {
             RuntimeLog.log("auto-scroll share panel unavailable: share package not found");
@@ -163,12 +163,12 @@ final class AutoScroll {
         }
         Touch.install();
         Hooks.hookConstructors(pack, new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 sharePacked = android.os.SystemClock.uptimeMillis();
             }
         });
         Hooks.findAndHook(android.app.Dialog.class, "show", new Hooks.Hook() {
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 if (!Touch.pressing() || android.os.SystemClock.uptimeMillis() - sharePacked > 3_000L) return;
                 Object current = shown.get();
                 if (current == null || recommended(current)) return;
@@ -234,7 +234,7 @@ final class AutoScroll {
     }
 
     /** The share panel's own list: the recycler view nearest the top of the window. */
-    static View shallowestList(View root) {
+    public static View shallowestList(View root) {
         java.util.ArrayDeque<View> queue = new java.util.ArrayDeque<>();
         queue.add(root);
         while (!queue.isEmpty()) {

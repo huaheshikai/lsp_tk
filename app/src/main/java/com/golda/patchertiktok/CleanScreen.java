@@ -49,17 +49,17 @@ final class CleanScreen {
         }
         Method dispatch = event;
         Hooks.hook(event, new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 IN_EVENT.get()[0]++;
                 LAST.set(param.args[0]);
             }
-            @Override protected void after(Hooks.Call param) {
+            @Override public void after(Hooks.Call param) {
                 IN_EVENT.get()[0]--;
                 LAST.remove();
             }
         });
         Hooks.hook(changes.get(0), new Hooks.Hook() {
-            @Override protected void before(Hooks.Call param) {
+            @Override public void before(Hooks.Call param) {
                 boolean on = Boolean.TRUE.equals(param.args[1]);
                 if (IN_EVENT.get()[0] > 0) {
                     // The user's choice, made through the panel's clear-mode event.
