@@ -91,9 +91,10 @@ object CleanLinks {
                 val manager = clipboard.get()
                 if (manager == null || !Prefs.on(Prefs.CLEAN_LINKS)) return@run
                 try {
-                    val current = manager.primaryClip
-                    val text = if (current == null || current.itemCount != 1) null else current.getItemAt(0).text
-                    if (text == null || !copied.contentEquals(text)) return@run
+                    val current = manager.primaryClip ?: return@run
+                    if (current.itemCount != 1) return@run
+                    val text = current.getItemAt(0).text ?: return@run
+                    if (!copied.contentEquals(text)) return@run
                     manager.setPrimaryClip(ClipData(current.description, ClipData.Item(finalText)))
                     RuntimeLog.log("clean links: expanded ${expanded.size} short link(s)")
                 } catch (error: RuntimeException) {
