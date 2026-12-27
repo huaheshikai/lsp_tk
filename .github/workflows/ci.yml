@@ -3,7 +3,7 @@ name: CI
 # Runs the JVM unit tests and a debug build on every push to main and on pull requests.
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'refactor/**' ]
   pull_request:
   workflow_dispatch:
 
