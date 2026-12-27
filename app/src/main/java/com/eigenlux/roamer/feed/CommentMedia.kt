@@ -22,7 +22,7 @@ import com.eigenlux.roamer.core.Prefs
 import com.eigenlux.roamer.core.Reflect
 import com.eigenlux.roamer.core.RuntimeLog
 import com.eigenlux.roamer.core.Safe
-import com.golda.patchertiktok.AutoScroll
+import com.eigenlux.roamer.playback.AutoScroll
 import com.golda.patchertiktok.DownloadModels
 import com.golda.patchertiktok.DownloadName
 import com.golda.patchertiktok.DownloadsPlus

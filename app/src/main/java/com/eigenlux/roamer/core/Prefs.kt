@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.golda.patchertiktok.AbLab
 import com.eigenlux.roamer.feed.FilterRules
-import com.golda.patchertiktok.HoldSpeed
+import com.eigenlux.roamer.playback.HoldSpeed
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject

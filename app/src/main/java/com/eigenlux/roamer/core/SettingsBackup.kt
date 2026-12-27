@@ -2,7 +2,7 @@ package com.eigenlux.roamer.core
 
 import android.content.SharedPreferences
 import com.golda.patchertiktok.AbLab
-import com.golda.patchertiktok.HoldSpeed
+import com.eigenlux.roamer.playback.HoldSpeed
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject

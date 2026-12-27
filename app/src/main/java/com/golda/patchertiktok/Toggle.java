@@ -4,6 +4,7 @@ package com.golda.patchertiktok;
 import com.eigenlux.roamer.core.*;
 import com.eigenlux.roamer.privacy.*;
 import com.eigenlux.roamer.feed.*;
+import com.eigenlux.roamer.playback.*;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
@@ -22,7 +23,7 @@ import android.view.animation.PathInterpolator;
  * the visible switch can drag its thumb. A vertical gesture belongs to the scrolling list.
  */
 @android.annotation.SuppressLint("ViewConstructor")
-final class Toggle extends View {
+public final class Toggle extends View {
     private static final Interpolator EASE = new PathInterpolator(0.23f, 1f, 0.32f, 1f);
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
@@ -33,7 +34,7 @@ final class Toggle extends View {
     private boolean checked, tracking, dragging;
     private float progress, pressed, startX, startY, startPosition;
 
-    Toggle(Context context, Palette palette) {
+    public Toggle(Context context, Palette palette) {
         super(context);
         this.palette = palette;
         slop = ViewConfiguration.get(context).getScaledTouchSlop();
@@ -42,7 +43,7 @@ final class Toggle extends View {
     }
 
     /** The target is the entire row, or just the switch button if the title opens an editor. */
-    void bind(View target) {
+    public void bind(View target) {
         action = target;
         target.setFocusable(true);
         target.setAccessibilityDelegate(new AccessibilityDelegate() {
@@ -55,9 +56,9 @@ final class Toggle extends View {
         });
     }
 
-    boolean checked() { return checked; }
+    public boolean checked() { return checked; }
 
-    void setChecked(boolean value, boolean animate) {
+    public void setChecked(boolean value, boolean animate) {
         boolean changed = value != checked;
         checked = value;
         if (!animate) {

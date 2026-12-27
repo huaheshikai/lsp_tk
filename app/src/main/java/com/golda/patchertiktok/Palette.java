@@ -4,39 +4,40 @@ package com.golda.patchertiktok;
 import com.eigenlux.roamer.core.*;
 import com.eigenlux.roamer.privacy.*;
 import com.eigenlux.roamer.feed.*;
+import com.eigenlux.roamer.playback.*;
 /**
  * Colors for the module's own surfaces. {@link #of} matches TikTok's settings screens, for the
  * pieces drawn inside TikTok's panels; {@link #settings} is the module's own monochrome look
  * for its settings screen.
  */
-final class Palette {
-    final boolean dark;
-    final boolean hostSettings;
+public final class Palette {
+    public final boolean dark;
+    public final boolean hostSettings;
     /** The settings screen's monochrome look: flat toggles without shadow or check mark. */
-    final boolean mono;
-    final int background;
-    final int statusBar;
-    final int card;
-    final int pressed;
-    final int textPrimary;
-    final int textSecondary;
-    final int textTertiary;
-    final int icon;
-    final int chevron;
-    final int field;
-    final int accent;
-    final int trackOn;
-    final int trackOff;
-    final int thumb;
+    public final boolean mono;
+    public final int background;
+    public final int statusBar;
+    public final int card;
+    public final int pressed;
+    public final int textPrimary;
+    public final int textSecondary;
+    public final int textTertiary;
+    public final int icon;
+    public final int chevron;
+    public final int field;
+    public final int accent;
+    public final int trackOn;
+    public final int trackOff;
+    public final int thumb;
     /** Quiet fill under small marks. */
-    final int deep;
+    public final int deep;
     /** Color of small marks drawn on {@link #deep}. */
-    final int frost;
+    public final int frost;
     /** The restart bar: inverted, so it is the one solid shape on the screen. */
-    final int warm;
-    final int onWarm;
+    public final int warm;
+    public final int onWarm;
     /** A thin line, for outlined marks. */
-    final int hairline;
+    public final int hairline;
 
     private Palette(boolean dark) {
         this.dark = dark;
@@ -148,20 +149,20 @@ final class Palette {
         onWarm = background;
     }
 
-    static Palette preview(boolean dark, boolean amoled, int accent) {
+    public static Palette preview(boolean dark, boolean amoled, int accent) {
         return new Palette(dark, amoled, accent, true);
     }
 
     private static final Palette DARK = new Palette(true);
     private static final Palette LIGHT = new Palette(false);
 
-    static Palette of(boolean dark) { return dark ? DARK : LIGHT; }
+    public static Palette of(boolean dark) { return dark ? DARK : LIGHT; }
 
     /**
      * The settings screen palette. {@code accent} is the user's own color, or 0 for none; a grey
      * or near-black choice counts as none, since "on" would then look like "off".
      */
-    static Palette settings(boolean dark, boolean amoled, int accent) {
+    public static Palette settings(boolean dark, boolean amoled, int accent) {
         if (accent != 0) {
             float[] hsv = new float[3];
             android.graphics.Color.colorToHSV(accent, hsv);

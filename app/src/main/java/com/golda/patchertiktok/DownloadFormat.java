@@ -4,14 +4,15 @@ package com.golda.patchertiktok;
 import com.eigenlux.roamer.core.*;
 import com.eigenlux.roamer.privacy.*;
 import com.eigenlux.roamer.feed.*;
+import com.eigenlux.roamer.playback.*;
 import java.net.URI;
 import java.util.Locale;
 
 /** Pure download labels, safe names and container signatures. */
-final class DownloadFormat {
-    enum Kind { VIDEO, AUDIO, PHOTO }
+public final class DownloadFormat {
+    public enum Kind { VIDEO, AUDIO, PHOTO }
 
-    static final class Format {
+    public static final class Format {
         final String mime;
         final String extension;
 
@@ -23,35 +24,35 @@ final class DownloadFormat {
 
     private DownloadFormat() { }
 
-    static String qualityLabel(int width, int height, long bytes, boolean estimated) {
+    public static String qualityLabel(int width, int height, long bytes, boolean estimated) {
         String resolution = resolution(width, height);
         return bytes <= 0 ? resolution : resolution + " / " + size(bytes, estimated);
     }
 
     /** "1080p" by the shorter side, so portrait and landscape read the same. */
-    static String resolution(int width, int height) {
+    public static String resolution(int width, int height) {
         int shortSide = width > 0 && height > 0 ? Math.min(width, height) : Math.max(width, height);
         return shortSide > 0 ? shortSide + "p" : "Video";
     }
 
     /** "1080 × 1440", or empty when TikTok gave no size. */
-    static String dimensions(int width, int height) {
+    public static String dimensions(int width, int height) {
         return width > 0 && height > 0 ? width + " × " + height : "";
     }
 
     /** Decimal megabytes; "~" marks a size worked out from bitrate and duration. Empty if unknown. */
-    static String size(long bytes, boolean estimated) {
+    public static String size(long bytes, boolean estimated) {
         if (bytes <= 0) return "";
         return (estimated ? "~" : "") + String.format(Locale.ROOT, "%.1f MB", bytes / 1_000_000.0);
     }
 
-    static long estimatedBytes(long bitsPerSecond, long durationMillis) {
+    public static long estimatedBytes(long bitsPerSecond, long durationMillis) {
         if (bitsPerSecond <= 0 || durationMillis <= 0) return 0;
         double bytes = bitsPerSecond / 8.0 * (durationMillis / 1000.0);
         return bytes >= Long.MAX_VALUE ? Long.MAX_VALUE : (long) bytes;
     }
 
-    static String fileName(String id, String batch, int index, String extension) {
+    public static String fileName(String id, String batch, int index, String extension) {
         return "TikTok_" + safePart(id) + '_' + safePart(batch) + '_'
                 + String.format(Locale.ROOT, "%02d", Math.max(1, index)) + '.' + safePart(extension);
     }
@@ -61,7 +62,7 @@ final class DownloadFormat {
         return clean.isEmpty() ? "unknown" : clean.substring(0, Math.min(64, clean.length()));
     }
 
-    static boolean webUrl(String value) {
+    public static boolean webUrl(String value) {
         if (value == null) return false;
         try {
             URI uri = new URI(value);
